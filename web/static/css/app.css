@@ -507,11 +507,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--fg); }
 .card-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 /* Above the covering link, so its name shows on hover. */
 .card .face { position: relative; z-index: 1; margin-left: auto; align-self: auto; }
-/* face: someone by picture, initials below, full name as title; on cards bottom right. */
+/* face: someone by picture, full name as title; on cards bottom right. */
 .face { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-1); align-self: flex-start; cursor: default; }
 .face .avatar { width: 1.75rem; height: 1.75rem; }
 .face .avatar-none .icon { width: 16px; height: 16px; }
-.face-initials { font: 500 var(--text-xs)/1 var(--font-sans); color: var(--fg-2); }
 .face-row { display: flex; align-items: center; gap: var(--space-2); }
 .face-row .avatar { width: 1.75rem; height: 1.75rem; }
 .face-row .avatar-none .icon { width: 16px; height: 16px; }

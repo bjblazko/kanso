@@ -6,6 +6,7 @@
     {{if eq $t.Meta.Claimed .User.Sub}}<input type="hidden" name="claim" value="0"><button class="btn btn-quiet btn-sm" type="submit">{{template "icon" "user"}}<span class="tb-label">{{.T "tasks.release"}}</span></button>
     {{else}}<input type="hidden" name="claim" value="1"><button class="btn btn-quiet btn-sm" type="submit">{{template "icon" "user"}}<span class="tb-label">{{.T "tasks.claim"}}</span></button>{{end}}
   </form>{{end}}
+  {{if $d.CanTransfer}}<a class="btn btn-quiet btn-sm" href="{{$url}}/transfer">{{template "icon" "move"}}<span class="tb-label">{{.T "tasks.transfer"}}</span></a>{{end}}
   <span class="tb-sep" aria-hidden="true"></span>
   <a class="btn btn-quiet btn-sm tb-danger" href="{{$url}}/delete">{{template "icon" "trash"}}<span class="tb-label">{{.T "tasks.delete"}}</span></a>
   {{template "tb-print" .}}

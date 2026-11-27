@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Tasks: "Verschieben" in a task's toolbar moves it to another board the person sees (their own or a group's), attachments included. Before, this was only possible in the edit form.
+
+### Changed
+
+- Board cards show the round picture without initials; the full name still appears on hover.
+
 ## [0.15.2] - 2026-11-24
 
 ### Fixed

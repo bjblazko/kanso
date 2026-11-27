@@ -23,6 +23,8 @@ type taskView struct {
 	// Note is shown only to the task's author: "link", "gone" or "".
 	Note   string
 	Author *face
+	// CanTransfer: the person sees another board the task could go to.
+	CanTransfer bool
 }
 
 type taskEdit struct {
@@ -58,7 +60,7 @@ func (s *Server) showTask(w http.ResponseWriter, r *http.Request) {
 	}
 	v := s.newView(r, "", nil)
 	tv := taskView{Card: s.cards(v, []tasks.Task{t}, time.Now())[0], BoardName: boardName(v, b), HTML: html, Info: info,
-		Private: b.Private(), Note: s.noteState(v, t), Author: s.face(t.Meta.Author)}
+		Private: b.Private(), Note: s.noteState(v, t), Author: s.face(t.Meta.Author), CanTransfer: s.seesBoards(r) > 1}
 	v.Title, v.Data, v.Here = t.Meta.Title, tv, tasksHere
 	v.Audience = ptr(s.boardAudience(v, b))
 	s.render(w, r, http.StatusOK, "task_view", v)
