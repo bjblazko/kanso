@@ -7,12 +7,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-11-30
+
 ### Added
 
+- Tasks: their attachments are listed under the text, each with a delete button, as on wiki pages; the history keeps a deleted file.
 - Tasks: "Verschieben" in a task's toolbar moves it to another board the person sees (their own or a group's), attachments included. Before, this was only possible in the edit form.
 
 ### Changed
 
+- Checkbox lists ("- [ ]") wrap with a hanging indent: a long item's next line starts under its text, not under the box. In tasks, notes and wiki pages.
 - Board cards show the round picture without initials; the full name still appears on hover.
 
 ## [0.15.2] - 2026-11-24

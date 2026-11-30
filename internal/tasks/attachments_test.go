@@ -111,3 +111,33 @@ func TestAddAttachmentsOneCommit(t *testing.T) {
 		t.Fatalf("log %v", log)
 	}
 }
+
+func TestAttachmentListAndDelete(t *testing.T) {
+	s := newStore(t)
+	tk := mustCreate(t, s, actor("anna"), New{Title: "Tasche"})
+	if got := s.ListAttachments(actor("anna"), tk.Board, tk.Meta.ID); len(got) != 0 {
+		t.Fatalf("empty task lists %v", got)
+	}
+	_, _ = s.AddAttachments(actor("anna"), tk.Board, tk.Meta.ID, []File{{Name: "b.jpg", R: strings.NewReader("2")}, {Name: "a.jpg", R: strings.NewReader("1")}}, 1<<20)
+	if got := strings.Join(s.ListAttachments(actor("anna"), tk.Board, tk.Meta.ID), ","); got != "a.jpg,b.jpg" {
+		t.Fatalf("list %q", got)
+	}
+	if got := s.ListAttachments(actor("ben"), tk.Board, tk.Meta.ID); got != nil {
+		t.Fatalf("ben lists anna's private files: %v", got)
+	}
+	if err := s.DeleteAttachment(actor("ben"), tk.Board, tk.Meta.ID, "a.jpg"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("ben deletes: %v", err)
+	}
+	if err := s.DeleteAttachment(actor("anna"), tk.Board, tk.Meta.ID, "../board.yaml"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("bad name: %v", err)
+	}
+	if err := s.DeleteAttachment(actor("anna"), tk.Board, tk.Meta.ID, "a.jpg"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(s.ListAttachments(actor("anna"), tk.Board, tk.Meta.ID), ","); got != "b.jpg" {
+		t.Fatalf("after delete %q", got)
+	}
+	if out, _ := gitStatus(t, s); out != "" {
+		t.Fatalf("uncommitted: %q", out)
+	}
+}

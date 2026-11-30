@@ -25,6 +25,11 @@
   {{if eq $d.Note "gone"}}<div><dt>{{.T "tasks.from_note"}}</dt><dd>{{.T "tasks.note_gone"}}</dd></div>{{end}}
 </dl>
 {{if $t.Body}}<div class="prose">{{$d.HTML}}</div>{{end}}
+{{if $d.Files}}<section class="files"><h2>{{.T "page.attachments"}}</h2><ul class="list-plain">
+{{range $d.Files}}<li class="row"><span><a href="{{$url}}/attachments/{{.}}">{{.}}</a></span>
+<form method="post" action="{{$url}}/attachments/{{.}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+<button class="btn btn-destructive btn-sm" type="submit">{{$.T "page.attachment_delete" .}}</button></form></li>{{end}}
+</ul></section>{{end}}
 <p class="meta face-row"><span title="{{$d.Author.Name}}">{{template "face-avatar" $d.Author}}</span><span>{{.T "tasks.created_by" $d.Author.Name ($t.Meta.Created.Local.Format "02.01.2006 15:04")}} · {{.T "tasks.updated_at" ($t.Meta.Updated.Local.Format "02.01.2006 15:04")}}</span></p>
 </article>{{end}}
 {{define "scripts"}}{{if .Data.Info.HasMermaid}}<script type="module" src="{{.Asset "js/mermaid-loader.js"}}" data-mermaid-src="{{.Asset "vendor/mermaid/mermaid.esm.min.mjs"}}"></script>{{end}}{{end}}

@@ -168,7 +168,13 @@ ul ul.tree > li::after {
 /* Task items: the checkbox replaces the bullet — in tight lists the input is
    the item's first child, in loose lists (blank lines) it opens a paragraph. */
 .prose li:has(> input[type="checkbox"]),
-.prose li:has(> p:first-child > input[type="checkbox"]:first-child) { list-style: none; }
+.prose li:has(> p:first-child > input[type="checkbox"]:first-child) {
+  list-style: none; position: relative; padding-left: 1.75em; /* a hanging indent: wrapped lines line up with the text */
+}
+.prose li > input[type="checkbox"]:first-child,
+.prose li > p:first-child > input[type="checkbox"]:first-child {
+  position: absolute; left: 0; top: 0.3em; width: 1em; height: 1em; margin: 0;
+}
 /* A top-level task list starts at the text edge; sub-lists keep their indent. */
 .prose > ul:has(> li > input[type="checkbox"]),
 .prose > ul:has(> li > p:first-child > input[type="checkbox"]:first-child) { padding-left: 0; }

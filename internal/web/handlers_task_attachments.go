@@ -51,6 +51,19 @@ func (s *Server) serveTaskAttachment(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "", info.ModTime(), f)
 }
 
+// deleteTaskAttachment removes one of a task's files; the history keeps it.
+func (s *Server) deleteTaskAttachment(w http.ResponseWriter, r *http.Request) {
+	t, ok := s.taskFor(w, r)
+	if !ok {
+		return
+	}
+	if err := s.Tasks.DeleteAttachment(s.actor(r), t.Board, t.Meta.ID, r.PathValue("name")); err != nil {
+		s.notFound(w, r)
+		return
+	}
+	http.Redirect(w, r, taskPath(t), http.StatusSeeOther)
+}
+
 // copyNotePhotos gives a task made from a note copies of the note's files,
 // under the same names, so the photo lines in its text keep working.
 func (s *Server) copyNotePhotos(r *http.Request, n notes.Note, t tasks.Task) error {
