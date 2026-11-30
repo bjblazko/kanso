@@ -9,20 +9,6 @@ import (
 	"github.com/bjblazko/kanso/internal/tasks"
 )
 
-func TestInitials(t *testing.T) {
-	for in, want := range map[string]string{
-		"Anna Becker":              "AB",
-		"Ben":                      "B",
-		"  carla  von  Weide ":     "CW",
-		"Élise Müller-Lüdenscheid": "ÉM",
-		"":                         "",
-	} {
-		if got := initials(in); got != want {
-			t.Errorf("initials(%q) = %q, want %q", in, got, want)
-		}
-	}
-}
-
 func TestCardShowsClaimantAvatar(t *testing.T) {
 	ts := newTestServer(t)
 	anna := ts.client(t, "anna", "Anna", false)
@@ -33,7 +19,10 @@ func TestCardShowsClaimantAvatar(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, body := get(t, anna, ts.URL+"/tasks/b/"+fam)
-	for _, want := range []string{`class="face" title="Ben Becker"`, `class="face-initials" aria-hidden="true">BB<`} {
+	if strings.Contains(body, "face-initials") {
+		t.Error("cards show no initials any more")
+	}
+	for _, want := range []string{`class="face" title="Ben Becker"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("board: missing %q", want)
 		}
@@ -48,7 +37,7 @@ func TestCardShowsAuthorAvatarWhenUnclaimed(t *testing.T) {
 	anna := ts.client(t, "anna", "Anna Becker", false)
 	tk := addTask(t, ts, "anna", tasks.New{Title: "Zählerstand melden"})
 	_, body := get(t, anna, ts.URL+"/tasks/b/"+tk.Board)
-	for _, want := range []string{`class="face" title="Anna Becker"`, `aria-hidden="true">AB<`, `<span class="visually-hidden">von Anna Becker</span>`} {
+	for _, want := range []string{`class="face" title="Anna Becker"`, `<span class="visually-hidden">von Anna Becker</span>`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("board: missing %q", want)
 		}

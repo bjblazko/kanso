@@ -168,7 +168,13 @@ ul ul.tree > li::after {
 /* Task items: the checkbox replaces the bullet — in tight lists the input is
    the item's first child, in loose lists (blank lines) it opens a paragraph. */
 .prose li:has(> input[type="checkbox"]),
-.prose li:has(> p:first-child > input[type="checkbox"]:first-child) { list-style: none; }
+.prose li:has(> p:first-child > input[type="checkbox"]:first-child) {
+  list-style: none; position: relative; padding-left: 1.75em; /* a hanging indent: wrapped lines line up with the text */
+}
+.prose li > input[type="checkbox"]:first-child,
+.prose li > p:first-child > input[type="checkbox"]:first-child {
+  position: absolute; left: 0; top: 0.3em; width: 1em; height: 1em; margin: 0;
+}
 /* A top-level task list starts at the text edge; sub-lists keep their indent. */
 .prose > ul:has(> li > input[type="checkbox"]),
 .prose > ul:has(> li > p:first-child > input[type="checkbox"]:first-child) { padding-left: 0; }
@@ -507,11 +513,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--fg); }
 .card-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 /* Above the covering link, so its name shows on hover. */
 .card .face { position: relative; z-index: 1; margin-left: auto; align-self: auto; }
-/* face: someone by picture, initials below, full name as title; on cards bottom right. */
+/* face: someone by picture, full name as title; on cards bottom right. */
 .face { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-1); align-self: flex-start; cursor: default; }
 .face .avatar { width: 1.75rem; height: 1.75rem; }
 .face .avatar-none .icon { width: 16px; height: 16px; }
-.face-initials { font: 500 var(--text-xs)/1 var(--font-sans); color: var(--fg-2); }
 .face-row { display: flex; align-items: center; gap: var(--space-2); }
 .face-row .avatar { width: 1.75rem; height: 1.75rem; }
 .face-row .avatar-none .icon { width: 16px; height: 16px; }

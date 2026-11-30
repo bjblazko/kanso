@@ -166,3 +166,34 @@ test('a resent task that someone moved meanwhile does not claim its board is gon
   await capture(page, unique('Schon da'));
   await expect(page.getByRole('status')).toHaveText('Gespeichert in Mein Board');
 });
+
+test('a task moves to another board with "Verschieben"', async ({ page }) => {
+  const tim = unique('Tim');
+  await signIn(page, { sub: 'tim', name: tim, admin: true });
+  const group = unique('Umzug');
+  await page.goto('/admin/groups');
+  await page.getByLabel('Name der Gruppe').fill(group);
+  await page.getByRole('button', { name: 'Gruppe anlegen' }).click();
+  const section = page.locator('section.group', { has: page.getByRole('heading', { name: group }) });
+  await section.getByLabel('Person').selectOption({ label: tim });
+  await section.getByRole('button', { name: 'Hinzufügen' }).click();
+  const boardName = unique('Umzugsboard');
+  await page.goto('/admin/boards');
+  const create = page.locator('form', { has: page.getByRole('button', { name: 'Board anlegen' }) });
+  await create.getByLabel('Name', { exact: true }).fill(boardName);
+  await create.getByLabel('Gruppe').selectOption(group);
+  await create.getByRole('button', { name: 'Board anlegen' }).click();
+
+  await page.goto('/tasks/new');
+  const title = unique('Kartons besorgen');
+  await capture(page, title, { board: 'Mein Board' });
+  await expect(page.getByRole('status')).toHaveText('Gespeichert in Mein Board');
+  await page.goto('/tasks');
+  await page.locator('.board-switch').getByRole('link', { name: 'Mein Board' }).click();
+  await card(page, 'open', title).getByRole('link', { name: title }).click();
+  await page.getByRole('link', { name: 'Verschieben' }).click();
+  await page.getByRole('radio', { name: boardName, exact: true }).check();
+  await page.getByRole('button', { name: 'Verschieben' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  await expect(page.locator('.breadcrumb')).toHaveText(boardName);
+});

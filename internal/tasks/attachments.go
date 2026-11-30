@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/bjblazko/kanso/internal/store"
 )
@@ -76,6 +77,44 @@ func (s *Store) OpenAttachment(a Actor, boardID, taskID, name string) (*os.File,
 		return nil, ErrNotFound
 	}
 	return f, nil
+}
+
+// ListAttachments names a task's files, sorted; nil when the person does not
+// see the task.
+func (s *Store) ListAttachments(a Actor, boardID, taskID string) []string {
+	if _, err := s.Get(a, boardID, taskID); err != nil {
+		return nil
+	}
+	entries, _ := os.ReadDir(filepath.Join(s.dataDir, attachmentRel(boardID, taskID)))
+	names := []string{}
+	for _, e := range entries {
+		if !e.IsDir() && store.ValidAttachmentName(e.Name()) {
+			names = append(names, e.Name())
+		}
+	}
+	slices.Sort(names)
+	return names
+}
+
+// DeleteAttachment removes one of a task's files; the history keeps it.
+func (s *Store) DeleteAttachment(a Actor, boardID, taskID, name string) error {
+	return s.repo.Locked(func() error {
+		t, err := s.Get(a, boardID, taskID)
+		if err != nil {
+			return err
+		}
+		if !store.ValidAttachmentName(name) {
+			return ErrNotFound
+		}
+		abs, err := store.Join(s.dataDir, attachmentRel(boardID, taskID), name)
+		if err != nil {
+			return ErrNotFound
+		}
+		if err := os.Remove(abs); err != nil {
+			return ErrNotFound
+		}
+		return s.repo.Commit(a.Author, commitMsg(t, "Anhang gelöscht: "+name), filepath.Join(attachmentRel(boardID, taskID), name))
+	})
 }
 
 // hasAttachments reports whether a task's attachment folder exists.

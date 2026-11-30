@@ -4,6 +4,7 @@ package web
 
 import (
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -37,5 +38,29 @@ func TestTaskEditOffersUpload(t *testing.T) {
 	_, body := get(t, anna, ts.URL+taskURL(tk)+"/edit")
 	if !strings.Contains(body, `data-upload-url="`+taskURL(tk)+`/attachments"`) || !strings.Contains(body, `id="file"`) {
 		t.Fatalf("no upload in editor:\n%s", body)
+	}
+}
+
+func TestTaskAttachmentListAndDelete(t *testing.T) {
+	ts := newTestServer(t)
+	anna := ts.client(t, "anna", "Anna", false)
+	ben := ts.client(t, "ben", "Ben", false)
+	tk := addTask(t, ts, "anna", tasks.New{Title: "Tasche"})
+	uploadTo(t, ts, anna, taskURL(tk), "quittung.pdf", "%PDF")
+	_, body := get(t, anna, ts.URL+taskURL(tk))
+	for _, want := range []string{`href="` + taskURL(tk) + `/attachments/quittung.pdf"`, `action="` + taskURL(tk) + `/attachments/quittung.pdf/delete"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("task page: missing %q", want)
+		}
+	}
+	if resp, _ := postTaskForm(t, ts, ben, taskURL(tk)+"/attachments/quittung.pdf/delete", url.Values{}, ""); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("ben deletes anna's file: %d", resp.StatusCode)
+	}
+	resp, _ := postTaskForm(t, ts, anna, taskURL(tk)+"/attachments/quittung.pdf/delete", url.Values{}, "")
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != taskURL(tk) {
+		t.Fatalf("delete: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	if resp, _ := get(t, anna, ts.URL+taskURL(tk)+"/attachments/quittung.pdf"); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("deleted file still served: %d", resp.StatusCode)
 	}
 }

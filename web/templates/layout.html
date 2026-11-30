@@ -21,8 +21,8 @@
 {{define "rail-link"}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{template "icon" .Icon}}<span>{{.Label}}</span></a>{{end}}
 {{/* face-avatar is someone else's picture, round, or a placeholder; takes a face. */}}
 {{define "face-avatar"}}{{if .AvatarVersion}}<img class="avatar" src="/avatar/{{.Sub}}?v={{.AvatarVersion}}" alt="">{{else}}<span class="avatar avatar-none">{{template "icon" "user"}}</span>{{end}}{{end}}
-{{/* face is someone by picture with their initials below; the full name shows on hover. */}}
-{{define "face"}}<span class="face" title="{{.Name}}">{{template "face-avatar" .}}<span class="face-initials" aria-hidden="true">{{.Initials}}</span></span>{{end}}
+{{/* face is someone by picture; the full name shows on hover. */}}
+{{define "face"}}<span class="face" title="{{.Name}}">{{template "face-avatar" .}}</span>{{end}}
 {{define "layout"}}<!doctype html>
 <html lang="{{.Lang}}">
 <head>

@@ -1,0 +1,16 @@
+{{define "content"}}{{$d := .Data}}{{$t := $d.Task}}{{$url := printf "/tasks/b/%s/%s" $t.Board $t.Meta.ID}}<header class="screen-head">
+<div class="page-toolbar" role="toolbar" aria-label="{{.T "tasks.transfer"}}">
+  <button class="btn btn-primary btn-sm" type="submit" form="transfer">{{template "icon" "move"}}<span>{{.T "tasks.transfer"}}</span></button>
+  <a class="btn btn-quiet btn-sm" href="{{$url}}">{{.T "action.cancel"}}</a>
+</div>
+<nav class="breadcrumb" aria-label="{{.T "page.path"}}"><a href="{{$url}}">{{$t.Meta.Title}}</a></nav>
+<h1>{{.T "tasks.transfer_title" $t.Meta.Title}}</h1></header>
+<div class="content">
+<form id="transfer" method="post" action="{{$url}}/transfer">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <fieldset class="field-set"><legend>{{.T "tasks.transfer_to"}}</legend><div class="choices">
+    {{range $d.Boards}}<label class="choice"><input type="radio" name="board" value="{{.ID}}"{{if .Current}} checked{{end}}> {{.Name}}</label>{{end}}
+  </div></fieldset>
+  <p class="meta">{{.T "tasks.transfer_hint"}}</p>
+</form>
+</div>{{end}}
