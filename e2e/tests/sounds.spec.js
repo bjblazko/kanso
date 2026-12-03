@@ -35,12 +35,12 @@ test('endless, and the choices stay on the device', async ({ page }) => {
   await open(page);
   await page.getByLabel('Schlaf-Timer').selectOption('0');
   await page.getByLabel('Braun (tief)').check();
-  await page.getByLabel('Ruhiger Akkord mit leisen Glocken').uncheck();
+  await page.getByRole('group', { name: 'Klangfläche' }).getByLabel('Lofi mit Bass').check();
   await expect(page.locator('#sounds-time')).toHaveText('endlos');
   await expect(page.locator('#sounds-meter')).toBeHidden();
   await page.reload();
   await expect(page.getByLabel('Braun (tief)')).toBeChecked();
-  await expect(page.getByLabel('Ruhiger Akkord mit leisen Glocken')).not.toBeChecked();
+  await expect(page.getByLabel('Lofi mit Bass')).toBeChecked();
   await page.getByRole('button', { name: 'Abspielen' }).click();
   await page.clock.fastForward('02:00:00');
   await expect(page.locator('#sounds-toggle')).toHaveAttribute('data-running', 'true');
@@ -82,4 +82,29 @@ test('sounds go on when the meditation cannot load', async ({ page }) => {
   await page.getByRole('button', { name: 'Abspielen' }).click();
   await expect(page.locator('#sounds-now')).toHaveText(/ließ sich nicht laden/);
   await expect(page.locator('#sounds-toggle')).toHaveAttribute('data-running', 'true');
+});
+
+test('every soundscape plays, and switching while playing works', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await signIn(page, { sub: 'olga', name: 'Olga' });
+  await page.goto('/care/sounds');
+  await expect(page.getByLabel('Akkord mit leisen Glocken')).toBeChecked(); // the default
+  await page.getByRole('button', { name: 'Abspielen' }).click();
+  const pads = page.getByRole('group', { name: 'Klangfläche' });
+  for (const name of ['Tiefer Grundton', 'Sphären', 'Spieluhr', 'Lofi mit Bass', 'Keins', 'Akkord mit leisen Glocken']) {
+    await pads.getByLabel(name).check();
+    await page.waitForTimeout(700); // the music box and the lofi beat schedule their first notes
+  }
+  await expect(page.locator('#sounds-toggle')).toHaveAttribute('data-running', 'true');
+  await page.getByRole('button', { name: 'Beenden' }).click();
+  expect(errors).toEqual([]);
+});
+
+test('a choice from before the soundscapes became a list still counts', async ({ page }) => {
+  await signIn(page, { sub: 'paul', name: 'Paul' });
+  await page.goto('/care/sounds');
+  await page.evaluate(() => localStorage.setItem(`kanso.sounds.${document.querySelector('.rail').dataset.user}`, JSON.stringify({ drone: false })));
+  await page.reload();
+  await expect(page.getByRole('group', { name: 'Klangfläche' }).getByLabel('Keins')).toBeChecked();
 });

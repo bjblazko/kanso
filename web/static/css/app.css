@@ -385,6 +385,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--fg); }
 .care-ways a:hover { background: var(--hover-overlay); }
 .care-ways span { color: var(--fg-2); font-size: var(--text-sm); }
 .care-way-sos { border-color: var(--line-strong) !important; }
+/* "Zeit für mich": three parts under hairlines, with a jump list above them */
+.care-jump ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-6); }
+.care-jump li { border: 0; padding: 0; }
+.care-jump a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); }
+.care-part { max-width: 40rem; border-top: 1px solid var(--line); padding-top: var(--space-6); scroll-margin-top: var(--space-8); }
+.care-part > h2 { margin-bottom: var(--space-1); }
+.care-part > h3 { margin: var(--space-6) 0 0; font-size: var(--text-sm); color: var(--fg-2); }
+.care-sounds-card { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); margin-top: var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-lg); color: var(--fg); text-decoration: none; }
+.care-sounds-card:hover { background: var(--hover-overlay); }
+.care-sounds-card span { color: var(--fg-2); font-size: var(--text-sm); }
 .care-small-help { margin-top: var(--space-6); }
 .care-between-steps { max-width: 40rem; padding-left: var(--space-5); }
 .care-between-steps > li { margin-bottom: var(--space-6); }
@@ -403,11 +414,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--fg); }
 /* Timers (Fokus, meditation, breathing): a slim bar under the time. Yellow
    means time passing while it runs; paused it turns neutral. Screen readers
    get the same as a progressbar. */
-.time-meter { display: block; height: var(--space-2); max-width: 40rem; margin: 0 0 var(--space-4); overflow: hidden;
+.time-meter { position: relative; display: block; height: var(--space-2); max-width: 40rem; margin: 0 0 var(--space-4); overflow: hidden;
   border-radius: var(--radius-sm); background: var(--line); }
 .time-meter-fill { display: block; height: 100%; width: 0; background: var(--time); transition: width var(--dur) linear; }
 .time-meter[data-state="paused"] .time-meter-fill { background: var(--fg-3); }
 .time-meter[data-state="idle"] .time-meter-fill { background: var(--fg-3); }
+/* where a meditation's voice begins: a notch cut into the bar */
+.time-meter-tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--bg); }
 /* Breathing: the bar fills with the in-breath and empties with the out-breath, a second at a time. */
 .breath-meter .time-meter-fill { transition: width 1s linear; }
 @media (prefers-reduced-motion: reduce) { .time-meter-fill, .breath-meter .time-meter-fill { transition: none; } }

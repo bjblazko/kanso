@@ -65,13 +65,19 @@ test('a meditation loads the chosen voice, counts down and can be ended', async 
   await expect(page.getByLabel(/Lyra/)).toBeDisabled();
   expect(asked.length).toBe(13);
   expect(asked.every((p) => p.startsWith('/static/audio/meditation/orion/de/'))).toBe(true);
-  await expect(page.locator('#med-now')).toHaveText(/^Willkommen/, { timeout: 10_000 });
+  await expect(page.locator('#med-now')).toHaveText(/^Willkommen/, { timeout: 15_000 }); // after the singing bowl's 8 s
   await expect(page.locator('#med-meter')).toHaveAttribute('data-state', 'running');
+  await expect(page.locator('#med-meter .time-meter-tick')).toHaveCount(13); // where each spoken line begins
+  const left = await page.locator('#med-meter .time-meter-tick').evaluateAll((ticks) => ticks.map((t) => parseFloat(t.style.left)));
+  expect(left[0]).toBeGreaterThan(0);
+  expect(left.every((x, i) => i === 0 || x > left[i - 1])).toBe(true);
+  expect(left.at(-1)).toBeLessThan(100);
   await expect(page.locator('#med-toggle .when-running')).toBeVisible(); // a stop icon, not play
   await expect(page.locator('#med-toggle .when-idle')).toBeHidden();
   await page.getByRole('button', { name: 'Beenden' }).click();
   await expect(page.locator('#med-time')).toHaveText('05:00');
   await expect(page.locator('#med-meter')).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.locator('#med-meter .time-meter-tick')).toHaveCount(0);
   await expect(page.getByLabel(/Lyra/)).toBeEnabled();
 });
 
@@ -84,4 +90,31 @@ test('own ideas: add, see in first aid, delete', async ({ page }) => {
   await expect(page.locator('.care-own-row strong')).toContainText([idea]);
   await page.getByRole('button', { name: `„${idea}“ löschen` }).click();
   await expect(page.locator('.care-own-row')).toHaveCount(0);
+});
+
+test('the meditation bowl is deep, rings on and never clips', async ({ page }) => {
+  await signIn(page, { sub: 'bea', name: 'Bea' });
+  await page.goto('/care/me');
+  const r = await page.evaluate(async () => {
+    const { bowl } = await import('/static/js/gong.js');
+    const render = async (low) => {
+      const ctx = new OfflineAudioContext(1, 44100 * 14, 44100);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = low ? 300 : 20000;
+      filter.connect(ctx.destination);
+      bowl(ctx, 0.1, 12, 1, filter);
+      const data = (await ctx.startRendering()).getChannelData(0);
+      let sum = 0; let peak = 0; let tail = 0;
+      data.forEach((v, i) => { sum += v * v; peak = Math.max(peak, Math.abs(v)); if (i > 44100 * 6) tail += v * v; });
+      return { sum, peak, tail };
+    };
+    const all = await render(false);
+    const low = await render(true);
+    return { peak: all.peak, lowShare: low.sum / all.sum, tailShare: all.tail / all.sum };
+  });
+  expect(r.peak).toBeLessThan(0.9);
+  expect(r.peak).toBeGreaterThan(0.2);
+  expect(r.lowShare).toBeGreaterThan(0.5); // deep: most of the energy below 300 Hz
+  expect(r.tailShare).toBeGreaterThan(0.05); // still ringing after six seconds (the old gong: 0.001; the room is random)
 });

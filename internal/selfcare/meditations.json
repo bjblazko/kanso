@@ -14,6 +14,7 @@
   "meditations": [
     {
       "id": "pause",
+      "group": "day",
       "minutes": 3,
       "title": {
         "de": "Meditation: Kurze Pause",
@@ -63,6 +64,7 @@
     },
     {
       "id": "settle",
+      "group": "day",
       "minutes": 5,
       "title": {
         "de": "Meditation: Zur Ruhe kommen",
@@ -132,14 +134,15 @@
     },
     {
       "id": "arrive",
+      "group": "day",
       "minutes": 5,
       "title": {
         "de": "Meditation: Ankommen",
         "en": "Meditation: Arriving"
       },
       "lead": {
-        "de": "Fünf Minuten mit dem Atem, um anzukommen. Mit Stimme, Gong am Anfang und am Ende.",
-        "en": "Five minutes with the breath, to arrive. Spoken, with a gong at the start and the end."
+        "de": "Fünf Minuten mit dem Atem, um anzukommen. Mit Stimme, Klangschale am Anfang und am Ende.",
+        "en": "Five minutes with the breath, to arrive. Spoken, with a singing bowl at the start and the end."
       },
       "lines": [
         {
@@ -211,6 +214,7 @@
     },
     {
       "id": "lake",
+      "group": "day",
       "minutes": 10,
       "title": {
         "de": "Meditation: Stiller See",
@@ -300,14 +304,15 @@
     },
     {
       "id": "bodyscan",
+      "group": "day",
       "minutes": 10,
       "title": {
         "de": "Meditation: Körperreise",
         "en": "Meditation: Body journey"
       },
       "lead": {
-        "de": "Zehn Minuten einmal durch den ganzen Körper, von den Füßen bis zum Scheitel. Mit Stimme, Gong am Anfang und am Ende.",
-        "en": "Ten minutes through your whole body, from your feet to the top of your head. Spoken, with a gong at the start and the end."
+        "de": "Zehn Minuten einmal durch den ganzen Körper, von den Füßen bis zum Scheitel. Mit Stimme, Klangschale am Anfang und am Ende.",
+        "en": "Ten minutes through your whole body, from your feet to the top of your head. Spoken, with a singing bowl at the start and the end."
       },
       "lines": [
         {
@@ -409,6 +414,7 @@
     },
     {
       "id": "calm",
+      "group": "moment",
       "minutes": 5,
       "title": {
         "de": "Meditation: Nach Ärger oder Streit",
@@ -473,6 +479,7 @@
     },
     {
       "id": "kindness",
+      "group": "moment",
       "minutes": 10,
       "title": {
         "de": "Meditation: Freundlichkeit",
@@ -562,6 +569,7 @@
     },
     {
       "id": "sleep-count",
+      "group": "sleep",
       "minutes": 10,
       "quiet_end": true,
       "title": {
@@ -569,8 +577,8 @@
         "en": "Meditation: Counting to sleep"
       },
       "lead": {
-        "de": "Zehn Minuten im Liegen, in denen du mit dem Atem langsam von zehn rückwärts zählst. Am Ende kein Gong.",
-        "en": "Ten minutes lying down, counting slowly backwards from ten with your breath. No gong at the end."
+        "de": "Zehn Minuten im Liegen, in denen du mit dem Atem langsam von zehn rückwärts zählst. Am Ende keine Klangschale.",
+        "en": "Ten minutes lying down, counting slowly backwards from ten with your breath. No singing bowl at the end."
       },
       "lines": [
         {
@@ -652,14 +660,15 @@
     },
     {
       "id": "sleep",
+      "group": "sleep",
       "minutes": 15,
       "title": {
         "de": "Meditation: Einschlafen",
         "en": "Meditation: Falling asleep"
       },
       "lead": {
-        "de": "Fünfzehn Minuten im Liegen, die immer leiser werden. Am Ende kein Gong, damit du einfach weiterschlafen kannst.",
-        "en": "Fifteen minutes lying down, growing ever quieter. No gong at the end, so you can simply sleep on."
+        "de": "Fünfzehn Minuten im Liegen, die immer leiser werden. Am Ende keine Klangschale, damit du einfach weiterschlafen kannst.",
+        "en": "Fifteen minutes lying down, growing ever quieter. No singing bowl at the end, so you can simply sleep on."
       },
       "lines": [
         {
@@ -737,6 +746,7 @@
     },
     {
       "id": "sleep-day",
+      "group": "sleep",
       "minutes": 15,
       "quiet_end": true,
       "title": {
@@ -744,8 +754,8 @@
         "en": "Meditation: Setting the day down"
       },
       "lead": {
-        "de": "Fünfzehn Minuten im Liegen, um den Tag Stück für Stück abzulegen, bevor du einschläfst. Am Ende kein Gong.",
-        "en": "Fifteen minutes lying down, setting the day down piece by piece before you fall asleep. No gong at the end."
+        "de": "Fünfzehn Minuten im Liegen, um den Tag Stück für Stück abzulegen, bevor du einschläfst. Am Ende keine Klangschale.",
+        "en": "Fifteen minutes lying down, setting the day down piece by piece before you fall asleep. No singing bowl at the end."
       },
       "lines": [
         {

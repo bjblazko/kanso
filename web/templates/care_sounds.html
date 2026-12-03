@@ -15,14 +15,22 @@
 </div>
 <div class="field"><label for="noise-volume">{{.T "sounds.volume"}}</label><input id="noise-volume" type="range" min="0" max="1" step="0.05" value="0.6"></div>
 </fieldset>
-<fieldset class="field-set"><legend>{{.T "sounds.space"}}</legend>
-<label class="choice"><input type="checkbox" id="drone" checked> {{.T "sounds.drone"}}</label>
+<fieldset class="field-set"><legend>{{.T "sounds.space"}}</legend><div class="choices">
+  <label class="choice"><input type="radio" name="pad" value=""> {{.T "sounds.none"}}</label>
+  <label class="choice"><input type="radio" name="pad" value="chord" checked> {{.T "sounds.pad_chord"}}</label>
+  <label class="choice"><input type="radio" name="pad" value="deep"> {{.T "sounds.pad_deep"}}</label>
+  <label class="choice"><input type="radio" name="pad" value="spheres"> {{.T "sounds.pad_spheres"}}</label>
+  <label class="choice"><input type="radio" name="pad" value="musicbox"> {{.T "sounds.pad_musicbox"}}</label>
+  <label class="choice"><input type="radio" name="pad" value="lofi"> {{.T "sounds.pad_lofi"}}</label>
+</div>
 <div class="field"><label for="drone-volume">{{.T "sounds.volume"}}</label><input id="drone-volume" type="range" min="0" max="1" step="0.05" value="0.5"></div>
 </fieldset>
 <fieldset class="field-set"><legend>{{.T "sounds.meditation"}}</legend>
 <div class="field"><label for="sounds-meditation">{{.T "care.meditations"}}</label><select id="sounds-meditation">
-  <option value="" selected>{{.T "sounds.no_meditation"}}</option>{{range $d.Meditations}}
-  <option value="{{.ID}}">{{.Name}} · {{$.T "care.minutes" .Minutes}}</option>{{end}}</select></div>
+  <option value="" selected>{{.T "sounds.no_meditation"}}</option>{{range $d.Groups}}
+  <optgroup label="{{.Title}}">{{range .Items}}
+    <option value="{{.ID}}">{{.Name}} · {{$.T "care.minutes" .Minutes}}</option>{{end}}
+  </optgroup>{{end}}</select></div>
 <div class="choices" role="radiogroup" aria-label="{{.T "care.voice"}}">{{range $d.Voices}}
   <label class="choice"><input type="radio" name="sounds-voice" value="{{.Key}}"{{if .Current}} checked{{end}}> {{.Label}}</label>{{end}}
 </div>

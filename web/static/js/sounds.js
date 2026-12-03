@@ -3,7 +3,8 @@
 // out over the last minute, and on request a meditation at the start: while
 // it speaks, noise and chord step back. The choices stay on this device;
 // while it plays the reminder (nudge.js) keeps quiet.
-import { drone, noise } from './soundscape.js';
+import { noise } from './soundscape.js';
+import { pad } from './pads.js';
 import { loadClips, speak } from './meditation-clips.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,11 +15,12 @@ const key = `kanso.sounds.${user}`;
 const fade = 60000;
 const lead = 4; // seconds of sound before the first spoken line
 const under = 0.45; // how loud noise and chord stay while the meditation speaks
-let play = null; // {ctx, master, duck, noiseGain, droneGain, noise, drone, endsAt, tick, lock, fading, talk}
+let play = null; // {ctx, master, duck, noiseGain, padGain, noise, pad, padKind, endsAt, tick, lock, fading, talk}
 
 function prefs() {
   const noiseKind = document.querySelector('input[name="noise"]:checked')?.value ?? '';
-  return { noise: noiseKind, noiseVol: Number($('noise-volume').value), drone: $('drone').checked,
+  const padKind = document.querySelector('input[name="pad"]:checked')?.value ?? '';
+  return { noise: noiseKind, noiseVol: Number($('noise-volume').value), pad: padKind,
     droneVol: Number($('drone-volume').value), timer: Number($('sleep-timer').value), awake: $('awake').checked,
     meditation: $('sounds-meditation').value,
     voice: document.querySelector('input[name="sounds-voice"]:checked')?.value ?? '' };
@@ -30,7 +32,9 @@ function restore() {
   const radio = document.querySelector(`input[name="noise"][value="${CSS.escape(p.noise ?? 'pink')}"]`);
   if (radio) radio.checked = true;
   if (Number.isFinite(p.noiseVol)) $('noise-volume').value = p.noiseVol;
-  if (typeof p.drone === 'boolean') $('drone').checked = p.drone;
+  const padKind = typeof p.drone === 'boolean' ? (p.drone ? 'chord' : '') : p.pad; // before 0.18 a checkbox
+  const padRadio = document.querySelector(`input[name="pad"][value="${CSS.escape(padKind ?? 'chord')}"]`);
+  if (padRadio) padRadio.checked = true;
   if (Number.isFinite(p.droneVol)) $('drone-volume').value = p.droneVol;
   if ([0, 15, 30, 45, 60, 90].includes(p.timer)) $('sleep-timer').value = String(p.timer);
   if (typeof p.awake === 'boolean') $('awake').checked = p.awake;
@@ -98,15 +102,16 @@ function meter(share, mode) {
 function layers() {
   const p = prefs();
   play.noiseGain.gain.value = p.noiseVol;
-  play.droneGain.gain.value = p.droneVol * 1.6;
+  play.padGain.gain.value = p.droneVol * 1.6;
   if (play.noiseKind !== p.noise) {
     play.noise?.stop();
     play.noise = p.noise ? noise(play.ctx, play.noiseGain, p.noise) : null;
     play.noiseKind = p.noise;
   }
-  if (Boolean(play.drone) !== p.drone) {
-    play.drone?.stop();
-    play.drone = p.drone ? drone(play.ctx, play.droneGain) : null;
+  if (play.padKind !== p.pad) {
+    play.pad?.stop();
+    play.pad = pad(play.ctx, play.padGain, p.pad);
+    play.padKind = p.pad;
   }
 }
 
@@ -164,10 +169,10 @@ async function start() {
   const duck = ctx.createGain(); // noise and chord pass it, the voice does not
   duck.connect(master);
   const noiseGain = ctx.createGain();
-  const droneGain = ctx.createGain();
+  const padGain = ctx.createGain();
   noiseGain.connect(duck);
-  droneGain.connect(duck);
-  play = { ctx, master, duck, noiseGain, droneGain, noise: null, drone: null, noiseKind: '' };
+  padGain.connect(duck);
+  play = { ctx, master, duck, noiseGain, padGain, noise: null, pad: null, noiseKind: '', padKind: '' };
   layers();
   setTimer();
   lockChoice(true);
@@ -185,7 +190,7 @@ function stop() {
   if (!play) return;
   clearInterval(play.tick);
   play.noise?.stop();
-  play.drone?.stop();
+  play.pad?.stop();
   play.ctx.close();
   play.lock?.release?.();
   play = null;

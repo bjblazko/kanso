@@ -2,9 +2,9 @@
 // A guided meditation: one small clip per line, played with the pauses
 // between them. Every clip and both gongs are put on the AudioContext's clock
 // at the start, so the timing holds even when the browser slows timers in a
-// background tab. The gong is made in the browser (gong.js). While it plays the
+// background tab. The singing bowl is made in the browser (gong.js). While it plays the
 // screen stays on (Wake Lock), since phones may stop sound when they lock.
-import { gong } from './gong.js';
+import { bowl } from './gong.js';
 import { loadClips, speak } from './meditation-clips.js';
 
 const root = document.getElementById('meditation');
@@ -31,6 +31,17 @@ function meter(share, mode) {
   bar.dataset.state = mode;
 }
 
+/** Notches in the bar where each spoken line begins; none while idle. */
+function ticks(p) {
+  bar.querySelectorAll('.time-meter-tick').forEach((t) => t.remove());
+  for (const start of p?.starts ?? []) {
+    const tick = document.createElement('span');
+    tick.className = 'time-meter-tick';
+    tick.style.left = `${(start / p.total) * 100}%`;
+    bar.append(tick);
+  }
+}
+
 function label(text) {
   toggle.querySelector(':scope > span:last-child').textContent = text;
   toggle.dataset.running = String(text === toggle.dataset.stop);
@@ -46,8 +57,8 @@ function load(ctx, who) {
 function schedule(ctx, buffers) {
   const pauses = lines.map((li) => Number(li.dataset.pause));
   const { t0, p } = speak(ctx, ctx.destination, buffers, pauses, minutes, bellLength);
-  gong(ctx, t0, bellLength);
-  if (!('quietEnd' in root.dataset)) gong(ctx, t0 + p.endBell, bellLength); // no gong to wake a sleeper
+  bowl(ctx, t0, bellLength * 1.75); // rings on softly under the first words
+  if (!('quietEnd' in root.dataset)) bowl(ctx, t0 + p.endBell, bellLength); // none to wake a sleeper; fades before the end
   return { t0, p };
 }
 
@@ -74,6 +85,7 @@ async function start() {
     const buffers = await load(ctx, voice());
     if (session?.ctx !== ctx) return; // stopped while loading
     session.schedule = schedule(ctx, buffers);
+    ticks(session.schedule.p);
     busy(Date.now() + session.schedule.p.total * 1000);
     session.lock = await navigator.wakeLock?.request('screen').catch(() => null);
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: document.title });
@@ -102,6 +114,7 @@ function stop(message = '') {
   lines.forEach((li) => li.classList.remove('med-current'));
   timeEl.textContent = clock(minutes * 60);
   meter(0, 'idle');
+  ticks(null);
   nowEl.textContent = message;
 }
 
