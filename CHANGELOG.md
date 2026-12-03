@@ -7,6 +7,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-03
+
+### Added
+
+- Klänge: a meditation can play at the start, in the voice of choice. Noise and chord go on underneath, quieter while the voice speaks; no gong. The choice stays on the device.
+- Meditations: two for every day to wind down without a reason („Zur Ruhe kommen“, 5 min; „Stiller See“, 10 min) and two more for falling asleep („Einschlafen mit Zählen“, 10 min; „Den Tag ablegen“, 15 min).
+
+### Changed
+
+- The meditation after anger is now called „Nach Ärger oder Streit“; „Zur Ruhe kommen“ is the new everyday one. The overview lists everyday meditations first and those for sleep last.
+
 ## [0.16.0] - 2026-11-30
 
 ### Added

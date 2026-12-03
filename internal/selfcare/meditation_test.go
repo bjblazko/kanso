@@ -13,17 +13,13 @@ func TestMeditationsComplete(t *testing.T) {
 		t.Fatalf("voices %d, meditations %d", len(Voices()), len(Meditations()))
 	}
 	for _, m := range Meditations() {
-		fills := 0
 		for i, l := range m.Lines {
-			if l.De == "" || l.En == "" {
-				t.Errorf("%s line %d without both languages", m.ID, i+1)
-			}
-			if l.Fill {
-				fills++
+			if l.De == "" || l.En == "" || l.Pause <= 0 {
+				t.Errorf("%s line %d without both languages or a pause", m.ID, i+1)
 			}
 		}
-		if fills != 1 || m.Title.En == "" || m.Lead.De == "" {
-			t.Errorf("%s: %d fill lines, title or lead missing", m.ID, fills)
+		if m.Title.En == "" || m.Lead.De == "" {
+			t.Errorf("%s: title or lead missing", m.ID)
 		}
 	}
 }

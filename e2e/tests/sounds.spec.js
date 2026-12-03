@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { test, expect } from '@playwright/test';
-import { signIn } from './helpers.js';
+import { signIn, silentWav } from './helpers.js';
 
 async function open(page) {
   await page.clock.install({ time: new Date('2026-11-24T22:00:00') });
@@ -46,4 +46,40 @@ test('endless, and the choices stay on the device', async ({ page }) => {
   await expect(page.locator('#sounds-toggle')).toHaveAttribute('data-running', 'true');
   await page.getByRole('button', { name: 'Beenden' }).click();
   await expect(page.locator('#sounds-toggle')).toHaveAttribute('data-running', 'false');
+});
+
+test('a meditation at the start plays over the sounds in the chosen voice', async ({ page }) => {
+  const asked = [];
+  await page.route('**/static/audio/meditation/**', (route) => {
+    asked.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ contentType: 'audio/wav', body: silentWav() });
+  });
+  await signIn(page, { sub: 'mira', name: 'Mira' });
+  await page.goto('/care/sounds');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByLabel('Meditationen').selectOption('sleep-count');
+  await page.getByLabel(/Orion/).check();
+  await page.getByRole('button', { name: 'Abspielen' }).click();
+  await expect(page.locator('#sounds-now')).toHaveText('Einschlafen mit Zählen · 10 Minuten');
+  expect(asked.length).toBe(15);
+  expect(asked.every((p) => p.startsWith('/static/audio/meditation/orion/de/sleep-count-'))).toBe(true);
+  await expect(page.getByLabel('Meditationen')).toBeDisabled();
+  await expect(page.getByLabel(/Lyra/)).toBeDisabled();
+  await page.getByRole('button', { name: 'Beenden' }).click();
+  await expect(page.locator('#sounds-now')).toHaveText('');
+  await expect(page.getByLabel('Meditationen')).toBeEnabled();
+  await page.reload(); // the choice stays on this device
+  await expect(page.getByLabel('Meditationen')).toHaveValue('sleep-count');
+  await expect(page.getByLabel(/Orion/)).toBeChecked();
+});
+
+test('sounds go on when the meditation cannot load', async ({ page }) => {
+  await page.route('**/static/audio/meditation/**', (route) => route.fulfill({ status: 503, body: '' }));
+  await signIn(page, { sub: 'nils', name: 'Nils' });
+  await page.goto('/care/sounds');
+  await page.getByLabel('Meditationen').selectOption('sleep');
+  await page.getByRole('button', { name: 'Abspielen' }).click();
+  await expect(page.locator('#sounds-now')).toHaveText(/ließ sich nicht laden/);
+  await expect(page.locator('#sounds-toggle')).toHaveAttribute('data-running', 'true');
 });

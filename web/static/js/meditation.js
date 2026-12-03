@@ -5,7 +5,7 @@
 // background tab. The gong is made in the browser (gong.js). While it plays the
 // screen stays on (Wake Lock), since phones may stop sound when they lock.
 import { gong } from './gong.js';
-import { plan } from './meditation-plan.js';
+import { loadClips, speak } from './meditation-clips.js';
 
 const root = document.getElementById('meditation');
 const toggle = document.getElementById('med-toggle');
@@ -38,26 +38,15 @@ function label(text) {
 
 function voice() { return root.querySelector('input[name="voice"]:checked').value; }
 
-async function load(ctx, who) {
-  const data = await Promise.all(lines.map(async (li) => {
-    const response = await fetch(li.dataset[`clip${who[0].toUpperCase()}${who.slice(1)}`]);
-    if (!response.ok) throw new Error(response.statusText);
-    return ctx.decodeAudioData(await response.arrayBuffer());
-  }));
-  return data;
+function load(ctx, who) {
+  const key = `clip${who[0].toUpperCase()}${who.slice(1)}`;
+  return loadClips(ctx, lines.map((li) => li.dataset[key]));
 }
 
 function schedule(ctx, buffers) {
   const pauses = lines.map((li) => Number(li.dataset.pause));
-  const p = plan(buffers.map((b) => b.duration), pauses, minutes, bellLength);
-  const t0 = ctx.currentTime + 0.3;
+  const { t0, p } = speak(ctx, ctx.destination, buffers, pauses, minutes, bellLength);
   gong(ctx, t0, bellLength);
-  buffers.forEach((buffer, i) => {
-    const src = ctx.createBufferSource();
-    src.buffer = buffer;
-    src.connect(ctx.destination);
-    src.start(t0 + p.starts[i]);
-  });
   if (!('quietEnd' in root.dataset)) gong(ctx, t0 + p.endBell, bellLength); // no gong to wake a sleeper
   return { t0, p };
 }

@@ -22,12 +22,11 @@ type Voice struct {
 	Text
 }
 
-// Line is one spoken passage and the silence after it, in seconds. The line
-// marked Fill takes up whatever time the meditation has left.
+// Line is one spoken passage and the silence after it, in seconds; the page
+// stretches all pauses alike until the meditation fills its minutes.
 type Line struct {
 	Text
 	Pause float64 `json:"pause"`
-	Fill  bool    `json:"fill"`
 }
 
 // Meditation is a guided meditation: one small spoken clip per line, in every
@@ -56,7 +55,8 @@ func init() {
 // Voices are the narrators, the first is the default.
 func Voices() []Voice { return meditationData.Voices }
 
-// Meditations are the guided meditations, shortest first.
+// Meditations are the guided meditations: everyday ones first, those for
+// one situation next, those for falling asleep last.
 func Meditations() []Meditation { return meditationData.Meditations }
 
 // MeditationByID finds a meditation.

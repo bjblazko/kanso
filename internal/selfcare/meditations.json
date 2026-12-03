@@ -13,6 +13,124 @@
   ],
   "meditations": [
     {
+      "id": "pause",
+      "minutes": 3,
+      "title": {
+        "de": "Meditation: Kurze Pause",
+        "en": "Meditation: Short break"
+      },
+      "lead": {
+        "de": "Drei Minuten zwischen zwei Aufgaben, um kurz aufzutauchen.",
+        "en": "Three minutes between two tasks, to come up for air."
+      },
+      "lines": [
+        {
+          "pause": 4,
+          "de": "Leg kurz alles aus der Hand. Die nächsten drei Minuten gehören dir.",
+          "en": "Put everything down for a moment. The next three minutes are yours."
+        },
+        {
+          "pause": 8,
+          "de": "Setz dich aufrecht hin, die Füße am Boden. Lass die Schultern sinken.",
+          "en": "Sit upright, feet on the floor. Let your shoulders drop."
+        },
+        {
+          "pause": 12,
+          "de": "Atme einmal tief ein. Und lang wieder aus.",
+          "en": "Take one deep breath in. And a long breath out."
+        },
+        {
+          "pause": 20,
+          "de": "Spür, wie dein Atem jetzt von selbst weiterfließt. Ein und aus.",
+          "en": "Feel how your breath now flows on by itself. In and out."
+        },
+        {
+          "pause": 15,
+          "de": "Was auch eben war, es darf jetzt kurz Pause haben. Du musst nichts festhalten.",
+          "en": "Whatever just happened can take a break now. You don't have to hold on to anything."
+        },
+        {
+          "pause": 8,
+          "de": "Bemerke, wie es dir gerade geht. Ohne etwas ändern zu wollen.",
+          "en": "Notice how you are right now. Without wanting to change anything."
+        },
+        {
+          "pause": 3,
+          "de": "Atme noch einmal tief. Und dann geh mit frischem Blick weiter.",
+          "en": "Breathe deeply once more. Then carry on with fresh eyes."
+        }
+      ]
+    },
+    {
+      "id": "settle",
+      "minutes": 5,
+      "title": {
+        "de": "Meditation: Zur Ruhe kommen",
+        "en": "Meditation: Settling down"
+      },
+      "lead": {
+        "de": "Fünf Minuten, um einfach ruhig zu werden. Ohne Anlass, mitten am Tag oder am Abend.",
+        "en": "Five minutes to simply grow calm. No reason needed, in the middle of the day or in the evening."
+      },
+      "lines": [
+        {
+          "pause": 4,
+          "de": "Willkommen. Es braucht keinen besonderen Grund. Nur ein paar Minuten Ruhe.",
+          "en": "Welcome. There doesn't have to be a reason. Just a few minutes of quiet."
+        },
+        {
+          "pause": 8,
+          "de": "Mach es dir bequem, im Sitzen oder im Liegen. Wenn du magst, schließ die Augen.",
+          "en": "Make yourself comfortable, sitting or lying down. If you like, close your eyes."
+        },
+        {
+          "pause": 10,
+          "de": "Lass die Schultern sinken. Leg die Hände irgendwo ab, wo sie nichts halten müssen.",
+          "en": "Let your shoulders drop. Rest your hands somewhere they don't have to hold anything."
+        },
+        {
+          "pause": 12,
+          "de": "Atme einmal tief ein. Und mit einem langen Seufzer wieder aus.",
+          "en": "Take one deep breath in. And let it out with a long sigh."
+        },
+        {
+          "pause": 15,
+          "de": "Dann lass den Atem wieder von selbst gehen. Er weiß, wie das geht.",
+          "en": "Then let your breath go by itself again. It knows how."
+        },
+        {
+          "pause": 20,
+          "de": "Hör einen Moment, was um dich herum zu hören ist. Nahe Geräusche, ferne Geräusche. Du musst mit keinem etwas tun.",
+          "en": "Listen for a moment to what you can hear around you. Near sounds, far sounds. You don't have to do anything with them."
+        },
+        {
+          "pause": 25,
+          "de": "Spür nun, wo dein Körper schon ruhig ist. Vielleicht in den Füßen, vielleicht in den Händen.",
+          "en": "Now notice where your body is already calm. Perhaps in your feet, perhaps in your hands."
+        },
+        {
+          "pause": 30,
+          "de": "Lass diese Ruhe sich ausbreiten. Langsam, in ihrem eigenen Tempo.",
+          "en": "Let that calm spread. Slowly, at its own pace."
+        },
+        {
+          "pause": 25,
+          "de": "Wenn Gedanken kommen, ist das in Ordnung. Lass sie kommen und wieder gehen.",
+          "en": "If thoughts come, that's fine. Let them come and let them go again."
+        },
+        {
+          "pause": 10,
+          "de": "Bleib noch ein paar Atemzüge in dieser Ruhe.",
+          "en": "Stay in this calm for a few more breaths."
+        },
+        {
+          "pause": 3,
+          "de": "Wenn du so weit bist, öffne die Augen. Und nimm ein wenig von dieser Ruhe mit.",
+          "en": "When you're ready, open your eyes. And take a little of this calm with you."
+        }
+      ]
+    },
+    {
       "id": "arrive",
       "minutes": 5,
       "title": {
@@ -71,7 +189,6 @@
         },
         {
           "pause": 20,
-          "fill": true,
           "de": "Bleib noch ein paar Atemzüge bei dir.",
           "en": "Stay with yourself for a few more breaths."
         },
@@ -89,6 +206,95 @@
           "pause": 3,
           "de": "Wenn du so weit bist, öffne die Augen. Danke, dass du dir diese Zeit genommen hast.",
           "en": "When you are ready, open your eyes. Thank you for taking this time."
+        }
+      ]
+    },
+    {
+      "id": "lake",
+      "minutes": 10,
+      "title": {
+        "de": "Meditation: Stiller See",
+        "en": "Meditation: Still lake"
+      },
+      "lead": {
+        "de": "Zehn Minuten mit einem Bild: ein See, dessen Wasser langsam still wird. Zum Runterkommen, einfach so.",
+        "en": "Ten minutes with one picture: a lake whose water slowly grows still. For winding down, just because."
+      },
+      "lines": [
+        {
+          "pause": 5,
+          "de": "Willkommen. Nimm dir die nächsten zehn Minuten nur für dich.",
+          "en": "Welcome. Take the next ten minutes just for yourself."
+        },
+        {
+          "pause": 8,
+          "de": "Setz oder leg dich bequem hin. Wenn du magst, schließ die Augen.",
+          "en": "Sit or lie down comfortably. If you like, close your eyes."
+        },
+        {
+          "pause": 12,
+          "de": "Atme ein paar Mal ruhig ein und aus. Lass jedes Ausatmen ein wenig länger werden.",
+          "en": "Breathe in and out calmly a few times. Let each out-breath grow a little longer."
+        },
+        {
+          "pause": 15,
+          "de": "Stell dir einen See vor. Früh am Morgen oder am Abend, ganz wie du magst.",
+          "en": "Picture a lake. Early in the morning or in the evening, whichever you like."
+        },
+        {
+          "pause": 20,
+          "de": "Am Anfang ist das Wasser noch bewegt. Kleine Wellen, ein wenig Wind.",
+          "en": "At first the water is still moving. Small waves, a little wind."
+        },
+        {
+          "pause": 25,
+          "de": "So ist es manchmal auch in dir. Gedanken, Eindrücke, Dinge, die noch nachklingen. Das darf so sein.",
+          "en": "Sometimes it's like that inside you too. Thoughts, impressions, things still echoing. That's allowed."
+        },
+        {
+          "pause": 25,
+          "de": "Mit jedem Ausatmen lässt der Wind ein wenig nach. Die Wellen werden kleiner.",
+          "en": "With every out-breath the wind eases a little. The waves grow smaller."
+        },
+        {
+          "pause": 30,
+          "de": "Das Wasser wird ruhiger. Die Oberfläche glättet sich.",
+          "en": "The water grows calmer. The surface smooths out."
+        },
+        {
+          "pause": 30,
+          "de": "Bald ist der See ganz still, wie ein Spiegel. Du siehst den Himmel darin.",
+          "en": "Soon the lake is completely still, like a mirror. You can see the sky in it."
+        },
+        {
+          "pause": 40,
+          "de": "Bleib bei diesem stillen Wasser. Du musst nichts tun, nur schauen und atmen.",
+          "en": "Stay with this still water. You don't have to do anything, just look and breathe."
+        },
+        {
+          "pause": 30,
+          "de": "Wenn ein Gedanke kommt, ist er wie ein Blatt, das aufs Wasser fällt. Ein paar Ringe, dann ist es wieder still.",
+          "en": "When a thought comes, it's like a leaf falling onto the water. A few rings, then it's still again."
+        },
+        {
+          "pause": 40,
+          "de": "Unter der Oberfläche ist es immer ruhig. Auch dann, wenn oben der Wind weht.",
+          "en": "Below the surface it is always calm. Even when the wind blows above."
+        },
+        {
+          "pause": 20,
+          "de": "Diese Stille ist in dir. Auch wenn du sie nicht immer spürst.",
+          "en": "This stillness is inside you. Even when you don't always feel it."
+        },
+        {
+          "pause": 8,
+          "de": "Langsam kommen wir zum Ende. Atme einmal tief ein und wieder aus.",
+          "en": "Slowly we come to the end. Take one deep breath in and out."
+        },
+        {
+          "pause": 3,
+          "de": "Beweg sanft die Finger. Und wenn du so weit bist, öffne die Augen.",
+          "en": "Gently move your fingers. And when you're ready, open your eyes."
         }
       ]
     },
@@ -181,7 +387,6 @@
         },
         {
           "pause": 40,
-          "fill": true,
           "de": "Wenn Gedanken kommen, ist das in Ordnung. Kehr einfach zum Gefühl des ganzen Körpers zurück.",
           "en": "If thoughts come, that's all right. Simply return to the feeling of your whole body."
         },
@@ -203,61 +408,11 @@
       ]
     },
     {
-      "id": "pause",
-      "minutes": 3,
-      "title": {
-        "de": "Meditation: Kurze Pause",
-        "en": "Meditation: Short break"
-      },
-      "lead": {
-        "de": "Drei Minuten zwischen zwei Aufgaben, um kurz aufzutauchen.",
-        "en": "Three minutes between two tasks, to come up for air."
-      },
-      "lines": [
-        {
-          "pause": 4,
-          "de": "Leg kurz alles aus der Hand. Die nächsten drei Minuten gehören dir.",
-          "en": "Put everything down for a moment. The next three minutes are yours."
-        },
-        {
-          "pause": 8,
-          "de": "Setz dich aufrecht hin, die Füße am Boden. Lass die Schultern sinken.",
-          "en": "Sit upright, feet on the floor. Let your shoulders drop."
-        },
-        {
-          "pause": 12,
-          "de": "Atme einmal tief ein. Und lang wieder aus.",
-          "en": "Take one deep breath in. And a long breath out."
-        },
-        {
-          "pause": 20,
-          "de": "Spür, wie dein Atem jetzt von selbst weiterfließt. Ein und aus.",
-          "en": "Feel how your breath now flows on by itself. In and out.",
-          "fill": true
-        },
-        {
-          "pause": 15,
-          "de": "Was auch eben war, es darf jetzt kurz Pause haben. Du musst nichts festhalten.",
-          "en": "Whatever just happened can take a break now. You don't have to hold on to anything."
-        },
-        {
-          "pause": 8,
-          "de": "Bemerke, wie es dir gerade geht. Ohne etwas ändern zu wollen.",
-          "en": "Notice how you are right now. Without wanting to change anything."
-        },
-        {
-          "pause": 3,
-          "de": "Atme noch einmal tief. Und dann geh mit frischem Blick weiter.",
-          "en": "Breathe deeply once more. Then carry on with fresh eyes."
-        }
-      ]
-    },
-    {
       "id": "calm",
       "minutes": 5,
       "title": {
-        "de": "Meditation: Zur Ruhe kommen",
-        "en": "Meditation: Settling down"
+        "de": "Meditation: Nach Ärger oder Streit",
+        "en": "Meditation: After anger or an argument"
       },
       "lead": {
         "de": "Fünf Minuten nach Ärger oder Streit, damit der Körper wieder ruhig werden darf.",
@@ -297,8 +452,7 @@
         {
           "pause": 25,
           "de": "Die Gedanken wollen vielleicht noch weiterstreiten. Lass sie reden. Du kehrst zum Atem zurück.",
-          "en": "Your thoughts may still want to argue. Let them talk. You return to your breath.",
-          "fill": true
+          "en": "Your thoughts may still want to argue. Let them talk. You return to your breath."
         },
         {
           "pause": 15,
@@ -387,8 +541,7 @@
         {
           "pause": 30,
           "de": "Lass die Wünsche jetzt weiter werden. An alle Menschen in deiner Nähe. An alle, die es gerade schwer haben.",
-          "en": "Now let the wishes grow wider. To everyone near you. To everyone who is having a hard time right now.",
-          "fill": true
+          "en": "Now let the wishes grow wider. To everyone near you. To everyone who is having a hard time right now."
         },
         {
           "pause": 20,
@@ -404,6 +557,96 @@
           "pause": 3,
           "de": "Wenn du so weit bist, öffne die Augen. Nimm etwas von dieser Wärme mit.",
           "en": "When you are ready, open your eyes. Take some of this warmth with you."
+        }
+      ]
+    },
+    {
+      "id": "sleep-count",
+      "minutes": 10,
+      "quiet_end": true,
+      "title": {
+        "de": "Meditation: Einschlafen mit Zählen",
+        "en": "Meditation: Counting to sleep"
+      },
+      "lead": {
+        "de": "Zehn Minuten im Liegen, in denen du mit dem Atem langsam von zehn rückwärts zählst. Am Ende kein Gong.",
+        "en": "Ten minutes lying down, counting slowly backwards from ten with your breath. No gong at the end."
+      },
+      "lines": [
+        {
+          "pause": 6,
+          "de": "Leg dich bequem hin. Zieh die Decke zurecht, bis alles passt.",
+          "en": "Lie down comfortably. Settle the blanket until everything feels right."
+        },
+        {
+          "pause": 10,
+          "de": "Atme ein paar Mal ruhig ein und aus. Heute hast du nichts mehr vor.",
+          "en": "Breathe in and out calmly a few times. There's nothing left to do today."
+        },
+        {
+          "pause": 12,
+          "de": "Wir zählen jetzt langsam rückwärts, eine Zahl mit jedem Ausatmen. Wenn du dich verzählst, ist das ganz egal.",
+          "en": "Now we'll count slowly backwards, one number with each out-breath. If you lose count, it doesn't matter at all."
+        },
+        {
+          "pause": 15,
+          "de": "Zehn. Der ganze Körper liegt schwer.",
+          "en": "Ten. Your whole body lies heavy."
+        },
+        {
+          "pause": 18,
+          "de": "Neun. Die Schultern sinken.",
+          "en": "Nine. Your shoulders sink."
+        },
+        {
+          "pause": 20,
+          "de": "Acht. Das Gesicht wird weich.",
+          "en": "Eight. Your face softens."
+        },
+        {
+          "pause": 22,
+          "de": "Sieben. Die Arme ruhen.",
+          "en": "Seven. Your arms rest."
+        },
+        {
+          "pause": 24,
+          "de": "Sechs. Die Beine werden warm.",
+          "en": "Six. Your legs grow warm."
+        },
+        {
+          "pause": 26,
+          "de": "Fünf. Der Atem wird langsamer.",
+          "en": "Five. Your breath slows down."
+        },
+        {
+          "pause": 28,
+          "de": "Vier. Alles darf leiser werden.",
+          "en": "Four. Everything may grow quieter."
+        },
+        {
+          "pause": 30,
+          "de": "Drei. Du sinkst noch ein wenig tiefer.",
+          "en": "Three. You sink a little deeper."
+        },
+        {
+          "pause": 32,
+          "de": "Zwei. Ganz ruhig.",
+          "en": "Two. Completely calm."
+        },
+        {
+          "pause": 35,
+          "de": "Eins.",
+          "en": "One."
+        },
+        {
+          "pause": 40,
+          "de": "Zähl weiter, wenn du magst. Oder lass die Zahlen einfach gehen.",
+          "en": "Keep counting if you like. Or simply let the numbers go."
+        },
+        {
+          "pause": 3,
+          "de": "Gute Nacht.",
+          "en": "Good night."
         }
       ]
     },
@@ -477,8 +720,7 @@
         {
           "pause": 60,
           "de": "Dein Atem wird langsamer. Ganz von selbst.",
-          "en": "Your breath grows slower. All by itself.",
-          "fill": true
+          "en": "Your breath grows slower. All by itself."
         },
         {
           "pause": 45,
@@ -492,6 +734,91 @@
         }
       ],
       "quiet_end": true
+    },
+    {
+      "id": "sleep-day",
+      "minutes": 15,
+      "quiet_end": true,
+      "title": {
+        "de": "Meditation: Den Tag ablegen",
+        "en": "Meditation: Setting the day down"
+      },
+      "lead": {
+        "de": "Fünfzehn Minuten im Liegen, um den Tag Stück für Stück abzulegen, bevor du einschläfst. Am Ende kein Gong.",
+        "en": "Fifteen minutes lying down, setting the day down piece by piece before you fall asleep. No gong at the end."
+      },
+      "lines": [
+        {
+          "pause": 6,
+          "de": "Leg dich hin, so wie du gleich schlafen möchtest. Lass das Kissen deinen Kopf tragen.",
+          "en": "Lie down the way you want to fall asleep. Let the pillow hold your head."
+        },
+        {
+          "pause": 10,
+          "de": "Der Tag ist vorbei. Was heute nicht fertig wurde, darf bis morgen warten.",
+          "en": "The day is over. Whatever didn't get done today can wait until tomorrow."
+        },
+        {
+          "pause": 15,
+          "de": "Atme ein. Und lang wieder aus. Mit jedem Ausatmen legst du etwas vom Tag ab.",
+          "en": "Breathe in. And a long breath out. With every out-breath you set down a little of the day."
+        },
+        {
+          "pause": 20,
+          "de": "Stell dir vor, du stellst eine Tasche ab. Alles, was du heute getragen hast, steht jetzt neben dem Bett.",
+          "en": "Imagine putting down a bag. Everything you carried today now sits beside the bed."
+        },
+        {
+          "pause": 25,
+          "de": "Leg auch die Gespräche ab. Was gesagt wurde, und was ungesagt blieb. Es ist jetzt nicht wichtig.",
+          "en": "Set down the conversations too. What was said, and what was left unsaid. It doesn't matter now."
+        },
+        {
+          "pause": 25,
+          "de": "Leg die Pläne für morgen ab. Sie sind gut aufgehoben, auch wenn du nicht an sie denkst.",
+          "en": "Set down the plans for tomorrow. They are safe, even when you don't think about them."
+        },
+        {
+          "pause": 30,
+          "de": "Denk an einen kleinen Moment von heute, der gut war. Ein Blick, ein Geschmack, ein Satz. Mehr braucht es nicht.",
+          "en": "Think of one small moment from today that was good. A glance, a taste, a sentence. That's all it takes."
+        },
+        {
+          "pause": 30,
+          "de": "Lass dieses Gefühl kurz in dir bleiben. Dann lass es ziehen.",
+          "en": "Let that feeling stay with you for a moment. Then let it drift away."
+        },
+        {
+          "pause": 30,
+          "de": "Spür jetzt das Bett unter dir. Es trägt dich ganz, du musst dich nicht mehr halten.",
+          "en": "Now feel the bed beneath you. It holds all of you, you don't have to hold yourself anymore."
+        },
+        {
+          "pause": 35,
+          "de": "Deine Beine sind schwer. Dein Rücken sinkt ein. Deine Arme liegen ruhig.",
+          "en": "Your legs are heavy. Your back sinks in. Your arms lie still."
+        },
+        {
+          "pause": 40,
+          "de": "Dein Atem geht langsam und gleichmäßig. Du hörst ihm nur noch zu.",
+          "en": "Your breath is slow and even. You just listen to it now."
+        },
+        {
+          "pause": 50,
+          "de": "Es gibt nichts mehr zu tun. Nur liegen. Nur atmen.",
+          "en": "There is nothing left to do. Just lying here. Just breathing."
+        },
+        {
+          "pause": 45,
+          "de": "Du darfst jetzt einschlafen.",
+          "en": "You may fall asleep now."
+        },
+        {
+          "pause": 3,
+          "de": "Gute Nacht.",
+          "en": "Good night."
+        }
+      ]
     }
   ]
 }
