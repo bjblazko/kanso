@@ -19,8 +19,10 @@ time (`tools/meditation`). The result is one small MP3 clip per line: mono,
 24 kHz, VBR, trimmed and normalized to −16 LUFS. The clips are served from
 `web/static/audio/meditation/<voice>/<lang>/`. The page loads the clips of
 the chosen voice, works out the pauses (one "fill" pause makes up the
-minutes) and puts every clip and the two gongs on the AudioContext's clock
-at once. The browser makes the gong itself (no file). While a meditation
+minutes) and puts every clip and the two singing bowls on the AudioContext's clock
+at once. The browser makes the singing bowl itself (no file; a deep bowl
+on G2 with slowly beating partials and a long room, ringing on under the
+first words; 8 seconds are kept free for it at each end). While a meditation
 plays, a Wake Lock keeps the screen on. The voices are Lyra and Orion,
 designed voices (Qwen3-TTS VoiceDesign) rather than clones of real people.
 
@@ -42,4 +44,4 @@ designed voices (Qwen3-TTS VoiceDesign) rather than clones of real people.
   (`tools/meditation/README.md`).
 - The same clips play under Klänge: the sounds page asks
   `/care/m/{id}/clips` for the URLs and pauses and uses the same scheduling
-  (`meditation-clips.js`), without gongs.
+  (`meditation-clips.js`), without singing bowls.

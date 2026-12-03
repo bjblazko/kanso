@@ -65,15 +65,36 @@ func (s *Server) careSOS(w http.ResponseWriter, r *http.Request) {
 }
 
 type careMePage struct {
-	Meditations []careMeditationLink
-	Exercises   []careExercise
+	Groups    []careMeditationGroup
+	Exercises []careExercise
+}
+
+// careMeditationGroup is the meditations for one occasion (selfcare.Groups).
+type careMeditationGroup struct {
+	Title string
+	Items []careMeditationLink
+}
+
+func meditationGroups(v view) []careMeditationGroup {
+	links := meditationLinks(v.Lang)
+	var out []careMeditationGroup
+	for _, g := range selfcare.Groups {
+		group := careMeditationGroup{Title: v.T("care.med_group_" + g)}
+		for i, m := range selfcare.Meditations() {
+			if m.Group == g {
+				group.Items = append(group.Items, links[i])
+			}
+		}
+		out = append(out, group)
+	}
+	return out
 }
 
 // careMe is time for oneself: meditations, sounds and exercises.
 func (s *Server) careMe(w http.ResponseWriter, r *http.Request) {
 	v := s.newView(r, "", nil)
 	v.Title = v.T("care.me_time")
-	d := careMePage{Meditations: meditationLinks(v.Lang)}
+	d := careMePage{Groups: meditationGroups(v)}
 	for _, e := range selfcare.Exercises() {
 		d.Exercises = append(d.Exercises, exerciseIn(e, v.Lang))
 	}
@@ -271,8 +292,8 @@ func (s *Server) careBetweenNote(w http.ResponseWriter, r *http.Request) {
 }
 
 type careSoundsPage struct {
-	Meditations []careMeditationLink
-	Voices      []careChoice
+	Groups []careMeditationGroup
+	Voices []careChoice
 }
 
 // careSounds plays noise and a soft chord made in the browser, endless or
@@ -280,7 +301,7 @@ type careSoundsPage struct {
 func (s *Server) careSounds(w http.ResponseWriter, r *http.Request) {
 	v := s.newView(r, "", nil)
 	v.Title = v.T("sounds.title")
-	d := careSoundsPage{Meditations: meditationLinks(v.Lang)}
+	d := careSoundsPage{Groups: meditationGroups(v)}
 	for i, vc := range selfcare.Voices() {
 		d.Voices = append(d.Voices, careChoice{Key: vc.ID, Label: vc.In(v.Lang), Current: i == 0})
 	}

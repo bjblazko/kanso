@@ -7,6 +7,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-04
+
+### Added
+
+- Klänge: five soundscapes to choose from instead of one checkbox: the chord with chimes, a deep drone, spheres, a music box, and lofi with bass (chords, round bass, a quiet beat, vinyl crackle). All made in the browser, at about the same loudness; an earlier choice carries over.
+
+- Meditations: the time bar has a small notch where each spoken line begins.
+
+### Changed
+
+- Meditations begin and end with a deep singing bowl instead of the bright gong: lower, softer, ringing on in a large room under the first words. Fokus keeps its gong, as a signal.
+- „Zeit für mich“ shows three parts with a jump list above them: meditations, grouped into „Für zwischendurch“, „Für bestimmte Momente“ and „Zum Einschlafen“; Klänge on their own; and the exercises. The meditation list on the Klänge page uses the same groups.
+
 ## [0.17.0] - 2026-12-03
 
 ### Added

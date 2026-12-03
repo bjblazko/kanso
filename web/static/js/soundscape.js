@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sounds for falling asleep, made in the browser: noise in three colours,
-// waves, and a slow, soft chord with an occasional chime. Nothing is loaded.
+// waves, and a slow, soft chord with an occasional chime (more soundscapes in
+// pads.js and lofi.js). Nothing is loaded.
 
 /** A few seconds of noise to loop: white (even), pink (softer highs) or brown (deep). */
 function noiseBuffer(ctx, color, seconds = 8) {
@@ -52,7 +53,7 @@ export function noise(ctx, out, kind) {
 }
 
 /** A room for the chord: an impulse response made of decaying noise. */
-function reverb(ctx, seconds = 4) {
+export function reverb(ctx, seconds = 4) {
   const length = ctx.sampleRate * seconds;
   const ir = ctx.createBuffer(2, length, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch += 1) {

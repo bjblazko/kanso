@@ -5,6 +5,7 @@ package selfcare
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -43,5 +44,21 @@ func TestMeditationClipsPresentAndSmall(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestMeditationGroups(t *testing.T) {
+	seen := map[string]bool{}
+	last := -1
+	for _, m := range Meditations() {
+		i := slices.Index(Groups, m.Group)
+		if i < 0 || i < last {
+			t.Fatalf("%s: group %q unknown or out of order", m.ID, m.Group)
+		}
+		last = i
+		seen[m.Group] = true
+	}
+	if len(seen) != len(Groups) {
+		t.Errorf("groups used: %v", seen)
 	}
 }

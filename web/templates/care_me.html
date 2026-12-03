@@ -5,15 +5,26 @@
 <nav class="breadcrumb" aria-label="{{.T "page.path"}}"><a href="/care">{{.T "care.title"}}</a></nav>
 <h1>{{.T "care.me_time"}}</h1></header>
 <div class="content care">
-<section aria-labelledby="care-meditations">
+<nav class="care-jump" aria-label="{{.T "care.me_jump"}}"><ul class="list-plain">
+  <li><a href="#care-meditations">{{.T "care.meditations"}}</a></li>
+  <li><a href="#care-sounds">{{.T "sounds.title"}}</a></li>
+  <li><a href="#care-exercises">{{.T "care.exercises"}}</a></li>
+</ul></nav>
+<section class="care-part" aria-labelledby="care-meditations">
   <h2 id="care-meditations">{{.T "care.meditations"}}</h2>
-  <ul class="care-exercise-list list-plain">{{range $d.Meditations}}
-    <li><a href="/care/m/{{.ID}}">{{.Title}}</a> <span class="meta">· {{$.T "care.minutes" .Minutes}}</span><br><span class="meta">{{.Lead}}</span></li>{{end}}
-    <li><a href="/care/sounds">{{.T "sounds.title"}}</a> <span class="meta">· {{.T "sounds.short"}}</span><br><span class="meta">{{.T "sounds.list_lead"}}</span></li>
-  </ul>
+  <p class="meta">{{.T "care.me_meditations_lead"}}</p>
+  {{range $d.Groups}}<h3>{{.Title}}</h3>
+  <ul class="care-exercise-list list-plain">{{range .Items}}
+    <li><a href="/care/m/{{.ID}}">{{.Name}}</a> <span class="meta">· {{$.T "care.minutes" .Minutes}}</span><br><span class="meta">{{.Lead}}</span></li>{{end}}
+  </ul>{{end}}
 </section>
-<section aria-labelledby="care-exercises">
+<section class="care-part" aria-labelledby="care-sounds">
+  <h2 id="care-sounds">{{.T "sounds.title"}}</h2>
+  <a class="care-sounds-card" href="/care/sounds"><strong>{{.T "care.me_sounds_open"}}</strong><span>{{.T "care.me_sounds_lead"}}</span></a>
+</section>
+<section class="care-part" aria-labelledby="care-exercises">
   <h2 id="care-exercises">{{.T "care.exercises"}}</h2>
+  <p class="meta">{{.T "care.me_exercises_lead"}}</p>
   <ul class="care-exercise-list list-plain">{{range $d.Exercises}}
     <li><a href="/care/{{.ID}}">{{.Title}}</a><br><span class="meta">{{.Lead}}</span></li>{{end}}
   </ul>

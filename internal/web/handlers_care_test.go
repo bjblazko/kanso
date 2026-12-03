@@ -203,3 +203,28 @@ func TestCareMeditationClips(t *testing.T) {
 		t.Errorf("unknown meditation: %d", res.StatusCode)
 	}
 }
+
+// "Zeit für mich" shows three parts: meditations in three groups, the
+// sounds on their own, and the exercises.
+func TestCareMeGroups(t *testing.T) {
+	ts := newTestServer(t)
+	anna := ts.client(t, "anna", "Anna", false)
+	_, me := get(t, anna, ts.URL+"/care/me")
+	order := []string{`href="#care-meditations"`, `href="#care-sounds"`, `href="#care-exercises"`,
+		`id="care-meditations"`, ">Für zwischendurch</h3>", `href="/care/m/settle"`, ">Für bestimmte Momente</h3>", `href="/care/m/calm"`,
+		">Zum Einschlafen</h3>", `href="/care/m/sleep-day"`, `id="care-sounds"`, `class="care-sounds-card" href="/care/sounds"`, `id="care-exercises"`, `href="/care/senses"`}
+	at := 0
+	for _, want := range order {
+		i := strings.Index(me[at:], want)
+		if i < 0 {
+			t.Fatalf("missing or out of order: %q", want)
+		}
+		at += i
+	}
+	_, sounds := get(t, anna, ts.URL+"/care/sounds")
+	for _, want := range []string{`<optgroup label="Zum Einschlafen">`, `name="pad" value="lofi"`, `name="pad" value="chord" checked`, `name="pad" value=""`} {
+		if !strings.Contains(sounds, want) {
+			t.Errorf("sounds: missing %q", want)
+		}
+	}
+}

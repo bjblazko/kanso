@@ -12,9 +12,9 @@ import (
 //go:embed meditations.json
 var meditationJSON []byte
 
-// Bell is how long the gong at the start and the end rings, in seconds; the
-// browser makes it (meditation.js), so it has no file.
-const Bell = 6.0
+// Bell is the time, in seconds, the singing bowl has before the first line
+// and after the last; the browser makes it (gong.js), so it has no file.
+const Bell = 8.0
 
 // Voice is one of the narrators the meditations are spoken in.
 type Voice struct {
@@ -32,7 +32,9 @@ type Line struct {
 // Meditation is a guided meditation: one small spoken clip per line, in every
 // voice and language (tools/meditation); the page plays them with the pauses.
 type Meditation struct {
-	ID      string `json:"id"`
+	ID string `json:"id"`
+	// Group is one of Groups: when the meditation is for.
+	Group   string `json:"group"`
 	Minutes int    `json:"minutes"`
 	Title   Text   `json:"title"`
 	Lead    Text   `json:"lead"`
@@ -54,6 +56,10 @@ func init() {
 
 // Voices are the narrators, the first is the default.
 func Voices() []Voice { return meditationData.Voices }
+
+// Groups say when a meditation is for, in the order they are listed: any
+// time, a particular moment (after anger, for kindness), falling asleep.
+var Groups = []string{"day", "moment", "sleep"}
 
 // Meditations are the guided meditations: everyday ones first, those for
 // one situation next, those for falling asleep last.
