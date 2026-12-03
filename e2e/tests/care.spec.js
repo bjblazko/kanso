@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { test, expect } from '@playwright/test';
-import { signIn } from './helpers.js';
+import { signIn, silentWav } from './helpers.js';
 
 test('three ways in; "zu viel" puts help first and offers another calming step', async ({ page }) => {
   await signIn(page, { sub: 'carl', name: 'Carl' });
@@ -50,16 +50,6 @@ test('meditation plan: the time left over is shared among the pauses', async ({ 
   expect(p.starts[2]).toBeCloseTo(46 + 5 / 6, 6);
   expect(p.total).toBeCloseTo(60, 6);
 });
-
-/** A short silent WAV, so the player has something to decode without the real clips. */
-function silentWav(seconds = 0.5, rate = 8000) {
-  const samples = Math.round(seconds * rate);
-  const b = Buffer.alloc(44 + samples * 2);
-  b.write('RIFF', 0); b.writeUInt32LE(36 + samples * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12);
-  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24);
-  b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(samples * 2, 40);
-  return b;
-}
 
 test('a meditation loads the chosen voice, counts down and can be ended', async ({ page }) => {
   const asked = [];

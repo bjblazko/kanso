@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Created:** 2026-11-24
-**Updated:** 2026-11-24
+**Updated:** 2026-12-03
 
 ## Context
 
@@ -40,3 +40,6 @@ designed voices (Qwen3-TTS VoiceDesign) rather than clones of real people.
   screen on.
 - Changing a line means speaking that line again on the PC
   (`tools/meditation/README.md`).
+- The same clips play under Klänge: the sounds page asks
+  `/care/m/{id}/clips` for the URLs and pauses and uses the same scheduling
+  (`meditation-clips.js`), without gongs.

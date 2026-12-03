@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Klänge: noise and a soft chord, endless or with a sleep timer that fades
-// out over the last minute. The choices stay on this device; while it plays
-// the reminder (nudge.js) keeps quiet.
+// out over the last minute, and on request a meditation at the start: while
+// it speaks, noise and chord step back. The choices stay on this device;
+// while it plays the reminder (nudge.js) keeps quiet.
 import { drone, noise } from './soundscape.js';
+import { loadClips, speak } from './meditation-clips.js';
 
 const $ = (id) => document.getElementById(id);
 const root = $('sounds');
@@ -10,12 +12,16 @@ const toggle = $('sounds-toggle');
 const user = document.querySelector('.rail')?.dataset.user ?? '';
 const key = `kanso.sounds.${user}`;
 const fade = 60000;
-let play = null; // {ctx, master, noiseGain, droneGain, noise, drone, endsAt, tick, lock, fading}
+const lead = 4; // seconds of sound before the first spoken line
+const under = 0.45; // how loud noise and chord stay while the meditation speaks
+let play = null; // {ctx, master, duck, noiseGain, droneGain, noise, drone, endsAt, tick, lock, fading, talk}
 
 function prefs() {
   const noiseKind = document.querySelector('input[name="noise"]:checked')?.value ?? '';
   return { noise: noiseKind, noiseVol: Number($('noise-volume').value), drone: $('drone').checked,
-    droneVol: Number($('drone-volume').value), timer: Number($('sleep-timer').value), awake: $('awake').checked };
+    droneVol: Number($('drone-volume').value), timer: Number($('sleep-timer').value), awake: $('awake').checked,
+    meditation: $('sounds-meditation').value,
+    voice: document.querySelector('input[name="sounds-voice"]:checked')?.value ?? '' };
 }
 
 function restore() {
@@ -28,6 +34,41 @@ function restore() {
   if (Number.isFinite(p.droneVol)) $('drone-volume').value = p.droneVol;
   if ([0, 15, 30, 45, 60, 90].includes(p.timer)) $('sleep-timer').value = String(p.timer);
   if (typeof p.awake === 'boolean') $('awake').checked = p.awake;
+  if ([...$('sounds-meditation').options].some((o) => o.value === p.meditation)) $('sounds-meditation').value = p.meditation;
+  const voice = document.querySelector(`input[name="sounds-voice"][value="${CSS.escape(p.voice ?? '')}"]`);
+  if (voice) voice.checked = true;
+}
+
+/** The meditation's controls stay as they are while it plays. */
+function lockChoice(locked) {
+  $('sounds-meditation').disabled = locked;
+  document.querySelectorAll('input[name="sounds-voice"]').forEach((r) => { r.disabled = locked; });
+}
+
+/**
+ * Plays the chosen meditation over the sounds: noise and chord step back
+ * while it speaks and return slowly afterwards. If the clips do not load,
+ * the sounds simply go on.
+ */
+async function meditate(id, voice) {
+  const own = play;
+  $('sounds-now').textContent = root.dataset.loading;
+  try {
+    const response = await fetch(`/care/m/${encodeURIComponent(id)}/clips`);
+    if (!response.ok) throw new Error(response.statusText);
+    const m = await response.json();
+    const buffers = await loadClips(own.ctx, m.lines.map((l) => l.clips[voice]));
+    if (play !== own) return; // stopped while loading
+    const { t0, p } = speak(own.ctx, own.master, buffers, m.lines.map((l) => l.pause), m.minutes, lead);
+    const g = own.duck.gain;
+    g.setValueAtTime(1, t0);
+    g.linearRampToValueAtTime(under, t0 + lead);
+    g.setValueAtTime(under, t0 + p.endBell);
+    g.linearRampToValueAtTime(1, t0 + p.total + 20);
+    own.talk = { end: t0 + p.total, name: $('sounds-meditation').selectedOptions[0].textContent };
+  } catch {
+    if (play === own) $('sounds-now').textContent = root.dataset.failed;
+  }
 }
 
 function save() { try { localStorage.setItem(key, JSON.stringify(prefs())); } catch { /* private mode */ } }
@@ -78,8 +119,17 @@ function setTimer() {
   busy(play.endsAt ?? Date.now() + 12 * 3600000);
 }
 
+/** Names the meditation while it speaks. */
+function talking() {
+  if (!play?.talk) return;
+  const on = play.ctx.currentTime < play.talk.end;
+  $('sounds-now').textContent = on ? play.talk.name : '';
+  if (!on) play.talk = null;
+}
+
 function show() {
   const minutes = prefs().timer;
+  talking();
   if (!play) {
     $('sounds-time').textContent = minutes ? clock(minutes * 60000) : root.dataset.endless;
     meter(0, 'idle');
@@ -111,13 +161,18 @@ async function start() {
   limit.ratio.value = 4;
   master.connect(limit);
   limit.connect(ctx.destination);
+  const duck = ctx.createGain(); // noise and chord pass it, the voice does not
+  duck.connect(master);
   const noiseGain = ctx.createGain();
   const droneGain = ctx.createGain();
-  noiseGain.connect(master);
-  droneGain.connect(master);
-  play = { ctx, master, noiseGain, droneGain, noise: null, drone: null, noiseKind: '' };
+  noiseGain.connect(duck);
+  droneGain.connect(duck);
+  play = { ctx, master, duck, noiseGain, droneGain, noise: null, drone: null, noiseKind: '' };
   layers();
   setTimer();
+  lockChoice(true);
+  const { meditation, voice } = prefs();
+  if (meditation) meditate(meditation, voice);
   toggle.dataset.running = 'true';
   toggle.querySelector(':scope > span:last-child').textContent = toggle.dataset.stop;
   if (prefs().awake) play.lock = await navigator.wakeLock?.request('screen').catch(() => null);
@@ -135,6 +190,8 @@ function stop() {
   play.lock?.release?.();
   play = null;
   busy(0);
+  lockChoice(false);
+  $('sounds-now').textContent = '';
   toggle.dataset.running = 'false';
   toggle.querySelector(':scope > span:last-child').textContent = toggle.dataset.start;
   show();

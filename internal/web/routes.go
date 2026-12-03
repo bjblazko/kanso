@@ -24,6 +24,7 @@ func (s *Server) shellRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /care/between/note", s.careBetweenNote)
 	mux.HandleFunc("GET /care/{id}", s.careExercise)
 	mux.HandleFunc("GET /care/m/{id}", s.careMeditation)
+	mux.HandleFunc("GET /care/m/{id}/clips", s.careMeditationClips)
 	mux.HandleFunc("POST /care/own", s.careOwnAdd)
 	mux.HandleFunc("POST /care/own/{id}/delete", s.careOwnDelete)
 	mux.HandleFunc("POST /care/{id}/note", s.careNote)

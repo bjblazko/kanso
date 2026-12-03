@@ -194,14 +194,16 @@ func (s *Server) careMeditation(w http.ResponseWriter, r *http.Request) {
 
 // careMeditationLink is a meditation in the Selfcare overview.
 type careMeditationLink struct {
-	ID, Title, Lead string
-	Minutes         int
+	ID, Title, Name, Lead string
+	Minutes               int
 }
 
 func meditationLinks(lang string) []careMeditationLink {
 	var out []careMeditationLink
 	for _, m := range selfcare.Meditations() {
-		out = append(out, careMeditationLink{ID: m.ID, Title: m.Title.In(lang), Lead: m.Lead.In(lang), Minutes: m.Minutes})
+		title := m.Title.In(lang)
+		_, name, _ := strings.Cut(title, ": ") // "Meditation: Stiller See" is "Stiller See" in a list of meditations
+		out = append(out, careMeditationLink{ID: m.ID, Title: title, Name: cmp.Or(name, title), Lead: m.Lead.In(lang), Minutes: m.Minutes})
 	}
 	return out
 }
@@ -268,10 +270,51 @@ func (s *Server) careBetweenNote(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/notes/"+n.Meta.ID, http.StatusSeeOther)
 }
 
+type careSoundsPage struct {
+	Meditations []careMeditationLink
+	Voices      []careChoice
+}
+
 // careSounds plays noise and a soft chord made in the browser, endless or
-// with a sleep timer (sounds.js); the server only serves the page.
+// with a sleep timer, and on request a meditation at the start (sounds.js).
 func (s *Server) careSounds(w http.ResponseWriter, r *http.Request) {
 	v := s.newView(r, "", nil)
 	v.Title = v.T("sounds.title")
+	d := careSoundsPage{Meditations: meditationLinks(v.Lang)}
+	for i, vc := range selfcare.Voices() {
+		d.Voices = append(d.Voices, careChoice{Key: vc.ID, Label: vc.In(v.Lang), Current: i == 0})
+	}
+	v.Data = d
 	s.render(w, r, http.StatusOK, "care_sounds", v)
+}
+
+type meditationClips struct {
+	Minutes  int                  `json:"minutes"`
+	QuietEnd bool                 `json:"quietEnd"`
+	Lines    []meditationClipLine `json:"lines"`
+}
+
+type meditationClipLine struct {
+	Pause float64           `json:"pause"`
+	Clips map[string]string `json:"clips"`
+}
+
+// careMeditationClips lists a meditation's clips and pauses in the page
+// language, so the sounds page can play it under its noise and chord.
+func (s *Server) careMeditationClips(w http.ResponseWriter, r *http.Request) {
+	m, ok := selfcare.MeditationByID(r.PathValue("id"))
+	if !ok {
+		s.notFound(w, r)
+		return
+	}
+	d := s.meditationView(s.newView(r, "", nil), m)
+	out := meditationClips{Minutes: d.Minutes, QuietEnd: d.QuietEnd}
+	for _, l := range d.Lines {
+		line := meditationClipLine{Pause: l.Pause, Clips: map[string]string{}}
+		for _, c := range l.Clips {
+			line.Clips[c.Voice] = c.URL
+		}
+		out.Lines = append(out.Lines, line)
+	}
+	writeJSON(w, http.StatusOK, out)
 }

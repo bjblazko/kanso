@@ -3,6 +3,7 @@
 package web
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"strings"
@@ -161,5 +162,44 @@ func TestCareSounds(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("missing %q", want)
 		}
+	}
+}
+
+func TestCareSoundsOfferMeditations(t *testing.T) {
+	ts := newTestServer(t)
+	anna := ts.client(t, "anna", "Anna", false)
+	_, body := get(t, anna, ts.URL+"/care/sounds")
+	for _, want := range []string{`id="sounds-meditation"`, `<option value="" selected>`, `<option value="sleep-day">Den Tag ablegen · 15 Minuten</option>`,
+		`name="sounds-voice" value="orion"`, `data-failed="Die Meditation ließ sich nicht laden.`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+}
+
+func TestCareMeditationClips(t *testing.T) {
+	ts := newTestServer(t)
+	anna := ts.client(t, "anna", "Anna", false)
+	res, body := get(t, anna, ts.URL+"/care/m/sleep/clips")
+	if res.StatusCode != http.StatusOK || !strings.HasPrefix(res.Header.Get("Content-Type"), "application/json") {
+		t.Fatalf("status %d, type %q", res.StatusCode, res.Header.Get("Content-Type"))
+	}
+	var got struct {
+		Minutes  int  `json:"minutes"`
+		QuietEnd bool `json:"quietEnd"`
+		Lines    []struct {
+			Pause float64           `json:"pause"`
+			Clips map[string]string `json:"clips"`
+		} `json:"lines"`
+	}
+	if err := json.Unmarshal([]byte(body), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Minutes != 15 || !got.QuietEnd || len(got.Lines) < 5 || got.Lines[0].Pause <= 0 ||
+		!strings.HasPrefix(got.Lines[0].Clips["orion"], "/static/audio/meditation/orion/de/sleep-01.mp3?v=") {
+		t.Fatalf("%+v", got)
+	}
+	if res, _ := get(t, anna, ts.URL+"/care/m/nope/clips"); res.StatusCode != http.StatusNotFound {
+		t.Errorf("unknown meditation: %d", res.StatusCode)
 	}
 }

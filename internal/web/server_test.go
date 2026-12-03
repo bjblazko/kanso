@@ -289,7 +289,7 @@ func TestModuleImportsAreVersioned(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status %d", resp.StatusCode)
 	}
-	for _, want := range []string{`from './gong.js?v=` + version + `'`, `from './meditation-plan.js?v=` + version + `'`} {
+	for _, want := range []string{`from './gong.js?v=` + version + `'`, `from './meditation-clips.js?v=` + version + `'`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("missing %q in\n%s", want, body[:300])
 		}
