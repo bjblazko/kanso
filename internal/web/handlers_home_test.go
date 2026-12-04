@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/bjblazko/kanso/internal/store"
 )
@@ -29,21 +28,26 @@ func TestHomeShowsOthersChanges(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("%d", code)
 	}
-	for _, want := range []string{"Keller", "1 neue Seite", `id="report-data"`, "seit deinem letzten Besuch", "Anna"} {
+	for _, want := range []string{"Keller", "In den letzten 30 Tagen: 1 neue Seite", `id="report-data"`, "Anna"} {
 		if !strings.Contains(sum, want) {
 			t.Errorf("summary lacks %q", want)
 		}
 	}
 }
 
-func TestHomeHidesOwnUnlessAsked(t *testing.T) {
+// The start page always shows the last 30 days with the person's own
+// changes, and offers nothing to switch.
+func TestHomeShowsOwnChangesWithoutSwitches(t *testing.T) {
 	ts, _, anna := setupHaus(t)
 	ts.createPage(t, anna, "haus", "", "Keller")
-	if _, sum := summary(t, anna, ts.URL+"/"); strings.Contains(sum, "Keller") || !strings.Contains(sum, "nichts passiert") {
-		t.Error("own change shown by default")
+	_, sum := summary(t, anna, ts.URL+"/?range=24h&own=0")
+	if !strings.Contains(sum, "Keller") || !strings.Contains(sum, "In den letzten 30 Tagen") {
+		t.Error("own change or the 30 days missing")
 	}
-	if _, sum := summary(t, anna, ts.URL+"/?own=1"); !strings.Contains(sum, "Keller") || !strings.Contains(sum, "Eigene ausblenden") {
-		t.Error("own change missing with own=1")
+	for _, gone := range []string{`name="range"`, "Eigene einblenden", "Eigene ausblenden", `class="page-toolbar`} {
+		if strings.Contains(sum, gone) {
+			t.Errorf("still offers %q", gone)
+		}
 	}
 }
 
@@ -52,7 +56,7 @@ func TestHomeNeverShowsUnreadable(t *testing.T) {
 	ts.createPage(t, anna, "haus", "", "Tagebuch")
 	ts.note(t, "anna", "Geheim")
 	boss := otherAdmin(t, ts)
-	for _, u := range []string{"/", "/?range=30d&own=1"} {
+	for _, u := range []string{"/"} {
 		_, sum := summary(t, boss, ts.URL+u)
 		if strings.Contains(sum, "Tagebuch") || strings.Contains(sum, "Geheim") || strings.Contains(sum, "Anna") {
 			t.Errorf("%s: unreadable change shows", u)
@@ -60,32 +64,6 @@ func TestHomeNeverShowsUnreadable(t *testing.T) {
 		if !strings.Contains(sum, "nichts passiert") {
 			t.Errorf("%s: unreadable changes counted", u)
 		}
-	}
-}
-
-func TestHomeUnknownRangeFallsBack(t *testing.T) {
-	ts, _, anna := setupHaus(t)
-	code, sum := summary(t, anna, ts.URL+"/?range=1y&own=yes")
-	if code != http.StatusOK || !strings.Contains(sum, `<option value="" selected>seit deinem letzten Besuch`) || !strings.Contains(sum, "Eigene einblenden") {
-		t.Errorf("%d: no fallback", code)
-	}
-}
-
-func TestHomeRangeDoesNotMoveVisit(t *testing.T) {
-	ts, _, anna := setupHaus(t)
-	path := filepath.Join(ts.deps.Cfg.StateDir, "visits.json")
-	old := time.Now().Add(-72 * time.Hour).UTC().Format(time.RFC3339)
-	before := `{"anna":{"previous":"` + old + `","last":"` + old + `"}}`
-	if err := os.WriteFile(path, []byte(before), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	get(t, anna, ts.URL+"/?range=24h")
-	if b, _ := os.ReadFile(path); string(b) != before {
-		t.Errorf("range moved the visit: %s", b)
-	}
-	get(t, anna, ts.URL+"/")
-	if b, _ := os.ReadFile(path); string(b) == before {
-		t.Error("a plain visit did not move it")
 	}
 }
 
@@ -145,7 +123,9 @@ func TestHomeTodayHidesOtherBoards(t *testing.T) {
 func TestStartPageIsOverall(t *testing.T) {
 	ts, _, anna := setupHaus(t)
 	_, body := get(t, anna, ts.URL+"/")
-	expectHead(t, body, "Was passiert ist", `name="range"`, "Eigene einblenden")
+	if head := headOf(body); !strings.Contains(head, "<h1>Was passiert ist</h1>") || strings.Contains(head, `role="toolbar"`) {
+		t.Errorf("the start page has a title and no toolbar (docs/design.md):\n%s", head)
+	}
 	rail := between(body, `<nav class="rail"`, "</nav>")
 	if !strings.Contains(rail, `<a href="/" aria-current="true">`) || !strings.Contains(rail, "<span>Start</span>") {
 		t.Errorf("rail: %s", rail)

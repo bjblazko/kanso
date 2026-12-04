@@ -1,19 +1,20 @@
 ---
 status: done
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-04
 ---
 
 # Start page: what happened
 
-Kanso's start page ("Start", first in the rail, at `/`) shows what changed since one's last visit (at least the
-last 24 hours): one sentence ("Seit gestern, 18:40: 4 Seiten geändert, 2 neue
-Rezepte, 7 Listeneinträge abgehakt."), a number with a spark line per kind,
-the changes over time stacked by kind, who was active, and the changed
-documents grouped by space, newest first.
+Kanso's start page ("Start", first in the rail, at `/`) shows what changed in
+the last 30 days, one's own changes included: one sentence ("In den letzten
+30 Tagen: 4 Seiten geändert, 2 neue Rezepte, 7 Listeneinträge abgehakt."), a
+number with a spark line per kind, the changes over time stacked by kind, who
+was active, and the changed documents grouped by space, newest first. There is
+nothing to switch: no window select, no "Eigene" toggle, no toolbar
+(2026-12-04; before, it started at one's last visit and hid one's own changes).
 
-A select switches to 24 hours, 7 or 30 days; "Eigene einblenden" adds one's own
-changes, which are hidden at first. Below, "Heute" lists today's meals of one's
+Below, "Heute" lists today's meals of one's
 cooking plans and the tasks due today or overdue. The wiki's spaces are under
 "Wiki" (`/wiki`).
 

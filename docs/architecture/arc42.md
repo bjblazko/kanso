@@ -1,7 +1,7 @@
 # Hüpattl! Kanso — Architecture (arc42)
 
 **Created:** 2026-10-26
-**Updated:** 2026-11-24
+**Updated:** 2026-12-04
 
 ## 1. Introduction and Goals
 
@@ -83,7 +83,6 @@ leaves the host.
 | `internal/recipegen` | Checks the wishes for a generated recipe against fixed lists, cleans the free text, builds the recipes-only prompt with data blocks and lets only a recipe through ([ADR-017](../adr/017-generated-recipes-guard-the-prompt.md)) |
 | `internal/photo` | Removes GPS data from JPEG uploads |
 | `internal/reports` | Numbers for the "Berichte" pages and the start page summary from plain inputs: inventory, growth, storage, activity, recent changes; pure, no files ([ADR-015](../adr/015-reports-on-request-cached-per-head.md)) |
-| `internal/visits` | When each person last opened the start page, in the state directory, never in Git ([ADR-018](../adr/018-start-page-summary-from-visits-and-reports.md)) |
 | `internal/search` | In-memory search over pages and notes (scans all per query) |
 | `internal/devseed` | Made-up people, groups, spaces, pages, notes and tasks for development (`kanso seed`, dev login only) |
 | `internal/web` | HTTP routes, templates, static files |
@@ -172,10 +171,8 @@ whole (text and photos).
 
 ### Opening the start page
 
-1. `GET /` reads the window: by default `internal/visits` records the visit
-   (moving previous/last only after an hour) and the window starts at the
-   previous visit, at least 24 hours back; `?range=24h|7d|30d` sets it
-   without touching the visit.
+1. `GET /` looks at the last 30 days, the viewer's own changes included
+   (until 2026-12-04 the window began at the last visit, see ADR-018).
 2. Web collects the documents as for a report (scope "seen", history scan
    cached per HEAD) and keeps the readable ones; changes are the commits on
    their files (author → person) and list items written or ticked.
@@ -240,7 +237,7 @@ Kopia jobs.
 | [015](../adr/015-reports-on-request-cached-per-head.md) | Reports are computed on request, cached per Git HEAD |
 | [016](../adr/016-one-cookbook-space.md) | One cookbook space holds the recipes |
 | [017](../adr/017-generated-recipes-guard-the-prompt.md) | Generated recipes: fixed choices, data blocks, parser gate |
-| [018](../adr/018-start-page-summary-from-visits-and-reports.md) | Start page summary: window from visits in the state directory, built on the reports |
+| [018](../adr/018-start-page-summary-from-visits-and-reports.md) | Start page summary built on the reports (window from visits, since 2026-12-04 always 30 days) |
 | [019](../adr/019-task-attachments-next-to-the-board.md) | Task attachments next to the board, copied from a note turned into a task |
 | [020](../adr/020-menu-settings-per-device-in-the-browser.md) | Menu settings per device in localStorage, applied before drawing |
 | [021](../adr/021-notifications-only-from-an-open-tab.md) | Notifications only from an open tab, no Web Push |

@@ -31,7 +31,6 @@ import (
 	"github.com/bjblazko/kanso/internal/tasks"
 	"github.com/bjblazko/kanso/internal/todos"
 	"github.com/bjblazko/kanso/internal/users"
-	"github.com/bjblazko/kanso/internal/visits"
 	"github.com/bjblazko/kanso/internal/wiki"
 	assets "github.com/bjblazko/kanso/web"
 )
@@ -53,10 +52,8 @@ type Deps struct {
 	// MealPlans are the groups' cooking plans (ADR-012).
 	MealPlans *mealplan.Store
 	// AI is the registered language model (ADR-013); Fetch loads recipe pages.
-	AI    *ai.Store
-	Fetch *recipeimport.Fetcher
-	// Visits are when each person last opened the start page (ADR-018).
-	Visits *visits.Store
+	AI     *ai.Store
+	Fetch  *recipeimport.Fetcher
 	MD     *markdown.Renderer
 	Locks  *wiki.Locks
 	Search *search.Index

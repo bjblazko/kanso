@@ -98,6 +98,9 @@ is one, then the **title**. No action buttons below the content.
   text for everyone else.
 - On phones the quiet actions show only their icon; the word stays for screen
   readers. "Who sees it" takes its own row.
+- Exception (owner, 2026-12-04): the start page has nothing to act on, so its
+  screen head is the title alone, without a toolbar. It always shows the last
+  30 days, the person's own changes included.
 - `scroll-padding-top` keeps focused or scrolled-to elements below the head.
 - Form pages (editors, settings, capture) keep their submit button at the end
   of the form.
