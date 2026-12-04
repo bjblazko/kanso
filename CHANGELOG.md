@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-04
+
+### Changed
+
+- Start page: always the last 30 days, one's own changes included. The window select, „Eigene einblenden“ and the toolbar are gone.
+
+### Removed
+
+- The record of each person's last visit to the start page (ADR-018); an old `visits.json` in the state directory is ignored.
+
 ## [0.18.0] - 2026-12-04
 
 ### Added

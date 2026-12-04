@@ -1,8 +1,14 @@
 # 018 — Start Page Summary: Window from Visits, Built on the Reports
 
-**Status:** Accepted
+**Status:** Partly superseded (2026-12-04): the window is always the last 30 days
 **Created:** 2026-11-17
-**Updated:** 2026-11-17
+**Updated:** 2026-12-04
+
+> **2026-12-04:** The owner removed the window select and the "Eigene"
+> switch: the start page always shows the last 30 days, own changes
+> included. Visits are no longer recorded (`internal/visits` is gone; an old
+> `visits.json` in the state directory is ignored). The part built on the
+> reports stands.
 
 ## Context
 

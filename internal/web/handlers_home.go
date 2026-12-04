@@ -3,37 +3,27 @@
 package web
 
 import (
-	"cmp"
 	"encoding/json"
 	"fmt"
 	"html/template"
-	"log/slog"
 	"net/http"
-	"net/url"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/bjblazko/kanso/internal/auth"
 	"github.com/bjblazko/kanso/internal/reports"
-	"github.com/bjblazko/kanso/internal/visits"
 )
 
 // homeMaxItems is how many changed documents the start page lists.
 const homeMaxItems = 20
 
-// homeRanges are the windows the start page offers; "" is since the last visit.
-var homeRanges = []struct {
-	Key string
-	D   time.Duration
-}{{"", 0}, {"24h", 24 * time.Hour}, {"7d", 7 * 24 * time.Hour}, {"30d", 30 * 24 * time.Hour}}
+// homeWindow is how far back the start page looks; it always includes the
+// person's own changes.
+const homeWindow = 30 * 24 * time.Hour
 
 // homeSummary is what changed in the window, for the start page.
 type homeSummary struct {
-	Ranges       []homeOption
-	Own          bool
-	OwnHref      string
-	Range        string
 	Sentence     string
 	Empty        bool
 	Tiles        []homeTile
@@ -43,12 +33,6 @@ type homeSummary struct {
 	HistoryError bool
 	JSON         template.JS // chart data by id
 	Today        homeToday
-}
-
-// homeOption is one entry of the window select.
-type homeOption struct {
-	Value, Label string
-	Selected     bool
 }
 
 // homeTile is one kind's number with its spark line.
@@ -91,14 +75,11 @@ func (s *Server) wikiHome(w http.ResponseWriter, r *http.Request) {
 // homeSummary sums up the window the request asks for.
 func (s *Server) homeSummary(r *http.Request, v view) *homeSummary {
 	_, p := auth.UserFrom(r.Context())
-	q := r.URL.Query()
-	rng, own, now := pickRange(q.Get("range")), q.Get("own") == "1", time.Now()
-	from := s.windowStart(p.Sub, rng, now)
+	now := time.Now()
 	rb := s.newReport(v, reportCtx{v: v, p: p, g: s.groups(), scope: scopeSeen})
-	sum := reports.Summarize(readableDocs(rb.docs), s.recentChanges(rb), from, now, p.Sub, own)
-	h := &homeSummary{Range: rng, Own: own, HistoryError: rb.page.HistoryError, Empty: sum.Total == 0}
-	h.Ranges, h.OwnHref = homeLinks(v, rng, own)
-	h.Sentence = homeSentence(v, sum, from, now)
+	sum := reports.Summarize(readableDocs(rb.docs), s.recentChanges(rb), now.Add(-homeWindow), now, p.Sub, true)
+	h := &homeSummary{HistoryError: rb.page.HistoryError, Empty: sum.Total == 0}
+	h.Sentence = homeSentence(v, sum)
 	h.Today = s.today(v, p.Sub, rb.rc.g, now)
 	data := map[string]any{}
 	if !h.Empty {
@@ -109,51 +90,6 @@ func (s *Server) homeSummary(r *http.Request, v view) *homeSummary {
 	js, _ := json.Marshal(data) // json escapes <, > and &: safe inside <script>
 	h.JSON = template.JS(js)
 	return h
-}
-
-// pickRange reads the window; anything unknown is the default.
-func pickRange(q string) string {
-	for _, r := range homeRanges {
-		if r.Key == q {
-			return q
-		}
-	}
-	return ""
-}
-
-// windowStart is where the summary begins. Only the default window counts as
-// a visit, so trying another window does not move it.
-func (s *Server) windowStart(sub, rng string, now time.Time) time.Time {
-	for _, r := range homeRanges {
-		if r.Key == rng && r.D > 0 {
-			return now.Add(-r.D)
-		}
-	}
-	prev, err := s.Visits.Touch(sub, now)
-	if err != nil {
-		slog.Warn("home: remembering the visit", "err", err)
-	}
-	return visits.Since(prev, now)
-}
-
-// homeLinks are the select's options and the link that toggles own changes.
-func homeLinks(v view, rng string, own bool) ([]homeOption, string) {
-	var opts []homeOption
-	for _, r := range homeRanges {
-		opts = append(opts, homeOption{r.Key, v.T("home.range_" + cmp.Or(r.Key, "visit")), r.Key == rng})
-	}
-	q := url.Values{}
-	if rng != "" {
-		q.Set("range", rng)
-	}
-	if !own {
-		q.Set("own", "1")
-	}
-	href := "/"
-	if len(q) > 0 {
-		href += "?" + q.Encode()
-	}
-	return opts, href
 }
 
 // readableDocs are the documents the viewer may read: the others have no title.
@@ -218,16 +154,15 @@ func (s *Server) subsByEmail() map[string]string {
 }
 
 // homeSentence says the window and what happened in it.
-func homeSentence(v view, sum reports.Summary, from, now time.Time) string {
-	when := homeWhen(v, from, now)
+func homeSentence(v view, sum reports.Summary) string {
 	var parts []string
 	for _, k := range sum.Kinds {
 		parts = append(parts, kindParts(v, k)...)
 	}
 	if len(parts) == 0 {
-		return v.T("home.nothing", when)
+		return v.T("home.nothing")
 	}
-	return v.T("home.sentence", when, strings.Join(parts, ", "))
+	return v.T("home.sentence", strings.Join(parts, ", "))
 }
 
 // kindParts are the phrases for one kind: "2 neue Seiten", "1 Seite geändert".
