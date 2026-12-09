@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Klänge: noise and a soft chord, endless or with a sleep timer that fades
 // out over the last minute, and on request a meditation at the start: while
-// it speaks, noise and chord step back. The choices stay on this device;
-// while it plays the reminder (nudge.js) keeps quiet.
+// it speaks, noise and chord step back. The choices stay on this device.
 import { noise } from './soundscape.js';
 import { pad } from './pads.js';
 import { loadClips, speak } from './meditation-clips.js';
@@ -77,13 +76,6 @@ async function meditate(id, voice) {
 
 function save() { try { localStorage.setItem(key, JSON.stringify(prefs())); } catch { /* private mode */ } }
 
-function busy(until) {
-  try {
-    if (until) localStorage.setItem(`kanso.busy.${user}`, String(until));
-    else localStorage.removeItem(`kanso.busy.${user}`);
-  } catch { /* private mode */ }
-}
-
 const clock = (ms) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -121,7 +113,6 @@ function setTimer() {
   play.fading = false;
   play.master.gain.cancelScheduledValues(play.ctx.currentTime);
   play.master.gain.setValueAtTime(1, play.ctx.currentTime);
-  busy(play.endsAt ?? Date.now() + 12 * 3600000);
 }
 
 /** Names the meditation while it speaks. */
@@ -194,7 +185,6 @@ function stop() {
   play.ctx.close();
   play.lock?.release?.();
   play = null;
-  busy(0);
   lockChoice(false);
   $('sounds-now').textContent = '';
   toggle.dataset.running = 'false';

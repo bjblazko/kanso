@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Created:** 2026-11-24
-**Updated:** 2026-11-24
+**Updated:** 2026-12-09
 
 ## Context
 
@@ -26,6 +26,6 @@ the device, so a throttled background tab and a reload stay exact.
 ## Consequences
 
 - A closed tab or a sleeping phone does not ring. Fokus says so on its page.
-- The Selfcare reminder (nudge.js) follows the same rule: a bar in the page,
-  and a notification only from an open background tab.
+- The Selfcare reminder (nudge.js) followed the same rule until it was removed
+  on 2026-12-09; Fokus is now the only source of notifications.
 - The "Offline and Web Push" feature shrinks to offline use.

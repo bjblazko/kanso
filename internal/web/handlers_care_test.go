@@ -131,9 +131,6 @@ func TestCareBetween(t *testing.T) {
 			t.Errorf("between: missing %q", want)
 		}
 	}
-	if _, body := get(t, anna, ts.URL+"/care/settings"); !strings.Contains(body, `id="nudge-every"`) {
-		t.Error("reminder setting missing")
-	}
 	resp, _ := postTaskForm(t, ts, anna, "/care/between/note", url.Values{"a0": {"Steuer fertig"}, "a1": {"Einkaufen"}}, "")
 	loc := resp.Header.Get("Location")
 	n, err := ts.deps.Notes.Get("anna", strings.TrimPrefix(loc, "/notes/"))
@@ -142,12 +139,12 @@ func TestCareBetween(t *testing.T) {
 	}
 }
 
-func TestNudgeBarOnEveryPage(t *testing.T) {
+func TestNoReminderBar(t *testing.T) {
 	ts := newTestServer(t)
 	anna := ts.client(t, "anna", "Anna", false)
 	_, body := get(t, anna, ts.URL+"/notes")
-	if !strings.Contains(body, `id="nudge" role="status" hidden`) || !strings.Contains(body, `js/nudge.js?v=`) {
-		t.Fatal("nudge bar or script missing")
+	if strings.Contains(body, `id="nudge"`) || strings.Contains(body, "nudge.js") {
+		t.Fatal("the reminder bar is gone for good")
 	}
 }
 

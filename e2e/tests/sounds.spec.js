@@ -23,8 +23,6 @@ test('sounds play with a sleep timer and stop by themselves', async ({ page }) =
   await page.clock.fastForward('05:00');
   await expect(page.locator('#sounds-time')).toHaveText('10:00');
   await expect(page.locator('#sounds-meter')).toHaveAttribute('aria-valuenow', '33');
-  const busy = await page.evaluate(() => localStorage.getItem(`kanso.busy.${document.querySelector('.rail').dataset.user}`));
-  expect(Number(busy)).toBeGreaterThan(0); // the reminder keeps quiet
   await page.clock.fastForward('10:01');
   await expect(page.locator('#sounds-toggle')).toHaveAttribute('data-running', 'false');
   await expect(page.locator('#sounds-time')).toHaveText('15:00');
