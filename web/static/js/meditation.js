@@ -86,7 +86,6 @@ async function start() {
     if (session?.ctx !== ctx) return; // stopped while loading
     session.schedule = schedule(ctx, buffers);
     ticks(session.schedule.p);
-    busy(Date.now() + session.schedule.p.total * 1000);
     session.lock = await navigator.wakeLock?.request('screen').catch(() => null);
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: document.title });
     session.tick = setInterval(show, 250);
@@ -96,15 +95,8 @@ async function start() {
   }
 }
 
-/** Tells the reminder (nudge.js) in every tab to wait until the meditation is over. */
-function busy(until) {
-  const key = `kanso.busy.${document.querySelector('.rail')?.dataset.user}`;
-  try { if (until) localStorage.setItem(key, String(until)); else localStorage.removeItem(key); } catch { /* private mode */ }
-}
-
 function stop(message = '') {
   if (!session) return;
-  busy(0);
   clearInterval(session.tick);
   session.ctx.close();
   session.lock?.release?.();

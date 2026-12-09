@@ -79,7 +79,6 @@ function next() {
   if (state.phase === 'focus') {
     state.phase = state.round >= rounds ? 'long' : 'short';
     state.tip = Math.floor(Math.random() * tips.length);
-    window.KansoNudge?.reset(); // the break is the step between
   } else {
     state.round = state.phase === 'long' ? 1 : state.round + 1;
     state.phase = 'focus';

@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-09
+
+### Removed
+
+- The break reminder („Du bist schon eine Weile dabei …“): no more bar at the
+  top of the page, no more browser notification, and its setting under
+  „Selfcare einstellen“ is gone.
+
 ## [0.19.0] - 2026-12-04
 
 ### Changed
