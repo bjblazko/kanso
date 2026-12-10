@@ -4,7 +4,7 @@
   <nav class="tag-filter" aria-label="{{.T "search.filters"}}">
     <a class="tag" href="{{$d.RecipeFilter.Href}}" aria-pressed="{{if $d.RecipeFilter.Pressed}}true{{else}}false{{end}}">{{.T "search.only_recipes"}}</a>
     {{template "star-filters" (starFilterArgs $d.StarFilters $)}}
-    {{range $d.Filters}}<a class="tag" href="{{.Href}}" aria-pressed="{{if .Pressed}}true{{else}}false{{end}}">{{.Name}}</a>{{end}}
+    {{template "tag-filters" (tagFilterArgs $d.Filters $)}}
   </nav>
   {{if $d.Count}}<p class="meta">{{.T "search.found" $d.Count}}</p>
   {{if $d.Recipes}}<section class="results-recipes" aria-labelledby="res-recipes"><h2 id="res-recipes">{{.T "search.recipes"}}</h2>

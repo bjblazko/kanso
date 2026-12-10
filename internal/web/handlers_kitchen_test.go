@@ -66,6 +66,23 @@ func TestRecipesFilterTag(t *testing.T) {
 	}
 }
 
+func TestRecipesFilterWithoutTag(t *testing.T) {
+	ts, admin, _ := setupHaus(t)
+	brot := ts.makeRecipe(t, admin, "haus", "Brot", curryBody, 4, "backen")
+	curry := ts.makeRecipe(t, admin, "haus", "Curry", curryBody, 4, "deftig")
+	_, body := get(t, admin, ts.URL+"/recipes?not=backen")
+	if list := listOf(body); !strings.Contains(list, curry) || strings.Contains(list, brot) {
+		t.Fatalf("without backen:\n%s", list)
+	}
+	filters := between(body, `<nav class="tag-filter"`, `</nav>`)
+	if !strings.Contains(filters, `aria-label="Ohne „backen“" aria-pressed="true"`) || !strings.Contains(filters, `href="/recipes?not=backen&amp;not=deftig"`) {
+		t.Fatalf("filters:\n%s", filters)
+	}
+	if !strings.Contains(body, `<input type="hidden" name="not" value="backen">`) {
+		t.Error("the search form forgets the excluded tag")
+	}
+}
+
 func TestRecipesSearchIngredient(t *testing.T) {
 	ts, admin, _ := setupHaus(t)
 	curry := ts.makeRecipe(t, admin, "haus", "Curry", curryBody, 4, "kinderessen")

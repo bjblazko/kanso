@@ -75,3 +75,19 @@ func TestSearchFindsOwnNotesOnly(t *testing.T) {
 		t.Error("deleted note still found")
 	}
 }
+
+func TestSearchWithoutTag(t *testing.T) {
+	ts, admin, _ := setupHaus(t)
+	brot := ts.makeRecipe(t, admin, "haus", "Brot", curryBody, 4, "backen", "schnell")
+	curry := ts.makeRecipe(t, admin, "haus", "Curry", curryBody, 4, "schnell")
+	_, body := get(t, admin, ts.URL+"/search?tag=schnell&not=backen")
+	if !strings.Contains(body, curry) || strings.Contains(body, `href="/p/`+brot+`"`) {
+		t.Fatalf("search:\n%s", body)
+	}
+	if !strings.Contains(body, `aria-label="Ohne „backen“" aria-pressed="true"`) { // offered though no hit has it
+		t.Error("excluded tag not offered to switch back")
+	}
+	if _, body = get(t, admin, ts.URL+"/search?not=backen"); !strings.Contains(body, curry) {
+		t.Error("an excluded tag alone is a search too")
+	}
+}

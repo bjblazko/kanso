@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-10
+
+### Added
+
+- Filter against a tag: beside every tag in the kitchen and the search a „−“
+  hides everything with that tag (say, all recipes except those for „backen“).
+  The name still shows only what has the tag; one tag is never both.
+
 ## [0.20.0] - 2026-12-09
 
 ### Removed

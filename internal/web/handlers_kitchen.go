@@ -44,9 +44,11 @@ type recipeRow struct {
 	Rating           int
 }
 
+// tagLink is a tag filter with two click fields: Href switches "with this tag"
+// on or off, NotHref "without this tag"; Pressed and Excluded say which is on.
 type tagLink struct {
-	Name, Href string
-	Pressed    bool
+	Name, Href, NotHref string
+	Pressed, Excluded   bool
 }
 
 type kitchenPage struct {
@@ -132,27 +134,32 @@ func tagLinks(rows []recipeRow, f filters) []tagLink {
 	for _, row := range rows {
 		names = append(names, row.Tags...)
 	}
-	return filterLinks(names, f.Tags, func(t []string) string { return f.withTags(t).kitchenURL() })
+	return filterLinks(append(names, f.Without...), f, filters.kitchenURL)
 }
 
-// filterLinks makes one link per tag (each once, sorted) that switches it on
-// or off among selected; href builds the address for a set of tags.
-func filterLinks(names, selected []string, href func([]string) string) []tagLink {
-	slices.Sort(names)
-	names = slices.Compact(names)
+// filterLinks makes one tag filter per name (each once, sorted); switching a
+// tag on one side takes it off the other. href builds the address.
+func filterLinks(names []string, f filters, href func(filters) string) []tagLink {
+	names = slices.Compact(slices.Sorted(slices.Values(names)))
 	links := make([]tagLink, 0, len(names))
 	for _, n := range names {
-		on := slices.Contains(selected, n)
-		links = append(links, tagLink{Name: n, Pressed: on, Href: href(toggle(selected, n, on))})
+		with, without := slices.Contains(f.Tags, n), slices.Contains(f.Without, n)
+		links = append(links, tagLink{Name: n, Pressed: with, Excluded: without,
+			Href:    href(f.withTags(toggle(f.Tags, n, with), drop(f.Without, n))),
+			NotHref: href(f.withTags(drop(f.Tags, n), toggle(f.Without, n, without)))})
 	}
 	return links
 }
 
 func toggle(tags []string, t string, on bool) []string {
 	if on {
-		return slices.DeleteFunc(slices.Clone(tags), func(x string) bool { return x == t })
+		return drop(tags, t)
 	}
 	return append(slices.Clone(tags), t)
+}
+
+func drop(tags []string, t string) []string {
+	return slices.DeleteFunc(slices.Clone(tags), func(x string) bool { return x == t })
 }
 
 type newRecipeForm struct {

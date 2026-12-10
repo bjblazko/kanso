@@ -92,7 +92,7 @@ type recipeHit struct {
 
 func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	data := searchPage{filters: filtersFrom(r), Spaces: map[string]string{}}
-	data.Searched = data.Query != "" || len(data.Tags) > 0 || data.OnlyRecipes || data.Stars > 0
+	data.Searched = data.Query != "" || data.OnlyRecipes || data.filtering()
 	if data.Searched {
 		s.fillSearch(&data, s.searchAllowed(r, data))
 	}
@@ -128,6 +128,10 @@ func hasAll(have, want []string) bool {
 	return true
 }
 
+func hasAny(have, unwanted []string) bool {
+	return slices.ContainsFunc(unwanted, func(t string) bool { return slices.Contains(have, t) })
+}
+
 // fillSearch finds the hits, groups them and offers their tags as filters.
 func (s *Server) fillSearch(data *searchPage, allowed func(search.Doc) bool) {
 	var hits []search.Hit
@@ -150,7 +154,7 @@ func (s *Server) fillSearch(data *searchPage, allowed func(search.Doc) bool) {
 	}
 	data.Count = len(hits)
 	f := data.filters
-	data.Filters = filterLinks(append(tags, f.Tags...), f.Tags, func(t []string) string { return f.withTags(t).searchURL() })
+	data.Filters = filterLinks(slices.Concat(tags, f.Tags, f.Without), f, filters.searchURL)
 	if len(data.Recipes) > 0 || f.Stars > 0 {
 		data.StarFilters = starLinks(f, filters.searchURL)
 	}

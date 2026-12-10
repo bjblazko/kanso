@@ -15,10 +15,11 @@
   <div class="field"><label for="recipe-q">{{.T "recipe.search_hint"}}</label>
   <input id="recipe-q" name="q" type="search" value="{{$d.Filters.Query}}"></div>
   {{range $d.Filters.Tags}}<input type="hidden" name="tag" value="{{.}}">{{end}}
+  {{range $d.Filters.Without}}<input type="hidden" name="not" value="{{.}}">{{end}}
   {{with $d.Filters.Stars}}<input type="hidden" name="stars" value="{{.}}">{{end}}
   <button class="btn btn-secondary" type="submit">{{.T "nav.search"}}</button>
 </form>
-{{if or $d.Tags $d.Stars}}<nav class="tag-filter" aria-label="{{.T "search.filters"}}">{{template "star-filters" (starFilterArgs $d.Stars $)}}{{range $d.Tags}}<a class="tag" href="{{.Href}}" aria-pressed="{{if .Pressed}}true{{else}}false{{end}}">{{.Name}}</a>{{end}}</nav>{{end}}
+{{if or $d.Tags $d.Stars}}<nav class="tag-filter" aria-label="{{.T "search.filters"}}">{{template "star-filters" (starFilterArgs $d.Stars $)}}{{template "tag-filters" (tagFilterArgs $d.Tags $)}}</nav>{{end}}
 {{if $d.Rows}}<ul class="recipe-list list-plain">
 {{range $d.Rows}}<li class="row">{{if .Image}}<img class="recipe-thumb" src="/p/{{.ID}}/attachments/{{.Image}}" alt="" loading="lazy" width="56" height="56">{{else}}<span class="recipe-thumb" aria-hidden="true"></span>{{end}}<a href="/p/{{.ID}}">{{.Title}}</a>
   <span class="recipe-row-meta">{{template "stars" (starsArgs .Rating $)}}{{range .Tags}}<span class="tag-text">{{.}}</span>{{end}}{{with .Time}}<span>{{$.T "recipe.minutes_n" .}}</span>{{end}}<span>{{.Space}}</span></span></li>

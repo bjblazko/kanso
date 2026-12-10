@@ -16,6 +16,7 @@ import (
 type filters struct {
 	Query       string
 	Tags        []string // all of them
+	Without     []string // none of them
 	OnlyRecipes bool
 	Stars       int // at least this many; 0 = any
 }
@@ -33,7 +34,7 @@ type starLink struct {
 func filtersFrom(r *http.Request) filters {
 	q := r.URL.Query()
 	f := filters{Query: strings.TrimSpace(q.Get("q")), OnlyRecipes: q.Get("type") == search.KindRecipe,
-		Tags: recipes.NormalizeTags(strings.Join(q["tag"], ","))}
+		Tags: recipes.NormalizeTags(strings.Join(q["tag"], ",")), Without: recipes.NormalizeTags(strings.Join(q["not"], ","))}
 	if n, err := strconv.Atoi(q.Get("stars")); err == nil && n >= 1 && n <= maxStars {
 		f.Stars = n
 	}
@@ -42,7 +43,12 @@ func filtersFrom(r *http.Request) filters {
 
 // accepts tells whether something with these tags and stars passes the filters.
 func (f filters) accepts(tags []string, rating int) bool {
-	return hasAll(tags, f.Tags) && rating >= f.Stars
+	return hasAll(tags, f.Tags) && !hasAny(tags, f.Without) && rating >= f.Stars
+}
+
+// filtering tells whether any tag or star filter is on.
+func (f filters) filtering() bool {
+	return len(f.Tags) > 0 || len(f.Without) > 0 || f.Stars > 0
 }
 
 func (f filters) values() url.Values {
@@ -52,6 +58,9 @@ func (f filters) values() url.Values {
 	}
 	for _, t := range f.Tags {
 		v.Add("tag", t)
+	}
+	for _, t := range f.Without {
+		v.Add("not", t)
 	}
 	if f.Stars > 0 {
 		v.Set("stars", strconv.Itoa(f.Stars))
@@ -75,8 +84,11 @@ func (f filters) searchURL() string {
 }
 
 // withTags and withStars are the same filters with other tags or stars.
-func (f filters) withTags(t []string) filters { f.Tags = t; return f }
-func (f filters) withStars(n int) filters     { f.Stars = n; return f }
+func (f filters) withTags(with, without []string) filters {
+	f.Tags, f.Without = with, without
+	return f
+}
+func (f filters) withStars(n int) filters { f.Stars = n; return f }
 
 // starLinks offers each minimum rating; the chosen one switches off again.
 func starLinks(f filters, href func(filters) string) []starLink {
