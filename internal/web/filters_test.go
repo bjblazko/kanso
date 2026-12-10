@@ -42,3 +42,40 @@ func TestFiltersStars(t *testing.T) {
 		t.Errorf("%+v", links[1])
 	}
 }
+
+func TestFiltersWithout(t *testing.T) {
+	r := httptest.NewRequest("GET", "/recipes?tag=schnell&not=Backen&not=s%C3%BC%C3%9F", nil)
+	f := filtersFrom(r)
+	if len(f.Without) != 2 || f.Without[0] != "backen" {
+		t.Fatalf("%+v", f)
+	}
+	if got := f.kitchenURL(); got != "/recipes?not=backen&not=s%C3%BC%C3%9F&tag=schnell" {
+		t.Errorf("kitchen %s", got)
+	}
+	if !f.accepts([]string{"schnell"}, 0) || f.accepts([]string{"schnell", "backen"}, 0) || f.accepts([]string{"backen"}, 0) {
+		t.Error("accepts")
+	}
+}
+
+func TestFilterLinksIncludeAndExclude(t *testing.T) {
+	f := filters{Tags: []string{"schnell"}, Without: []string{"backen"}}
+	links := filterLinks([]string{"schnell", "backen", "deftig", "schnell"}, f, filters.kitchenURL)
+	byName := map[string]tagLink{}
+	for _, l := range links {
+		byName[l.Name] = l
+	}
+	if len(links) != 3 {
+		t.Fatalf("%+v", links)
+	}
+	want := map[string]tagLink{
+		// name: switches "with" on or off; "ohne" switches "without" on or off; never both
+		"backen":  {Name: "backen", Excluded: true, Href: "/recipes?tag=schnell&tag=backen", NotHref: "/recipes?tag=schnell"},
+		"deftig":  {Name: "deftig", Href: "/recipes?not=backen&tag=schnell&tag=deftig", NotHref: "/recipes?not=backen&not=deftig&tag=schnell"},
+		"schnell": {Name: "schnell", Pressed: true, Href: "/recipes?not=backen", NotHref: "/recipes?not=backen&not=schnell"},
+	}
+	for n, w := range want {
+		if byName[n] != w {
+			t.Errorf("%s:\n got %+v\nwant %+v", n, byName[n], w)
+		}
+	}
+}

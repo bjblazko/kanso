@@ -29,7 +29,7 @@ test('recipe: create, find by tag, cook with more servings, tick off', async ({ 
   await expect(page.locator('main').getByRole('link', { name: space, exact: true })).toHaveCount(0); // the cookbook is not in the wiki
 
   await page.goto('/recipes');
-  await page.locator('.tag-filter').getByRole('link', { name: 'deftig' }).click();
+  await page.locator('.tag-filter').getByRole('link', { name: 'deftig', exact: true }).click();
   await expect(page).toHaveURL(/tag=deftig/);
   await page.locator('.recipe-list').getByRole('link', { name: title }).click();
 
@@ -88,4 +88,38 @@ test('recipe: give stars, filter the kitchen by them, clear them', async ({ page
   await row.getByRole('link', { name: title }).click();
   await page.getByRole('button', { name: 'Mit 5 bewerten' }).click(); // the same stars again clear them
   await expect(page.getByRole('group', { name: 'Noch nicht bewertet' })).toBeVisible();
+});
+
+test('recipe: filter the kitchen against a tag, then switch it to "with"', async ({ page }) => {
+  await signIn(page, { sub: 'rita', name: 'Rita', admin: true });
+  const space = unique('Ohne');
+  await createSpace(page, space);
+  await useAsCookbook(page, space);
+  const make = async (title, tags) => {
+    await page.goto('/recipes/new');
+    await page.getByLabel('Titel').fill(title);
+    await page.getByRole('button', { name: 'Rezept anlegen' }).click();
+    await page.getByLabel('Tags').fill(tags);
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page).toHaveURL(/\/p\/[a-z2-7]{12}$/);
+  };
+  const brot = unique('Brot');
+  const salat = unique('Salat');
+  await make(brot, 'Backen, Schnell');
+  await make(salat, 'Schnell');
+
+  await page.goto('/recipes');
+  const filters = page.locator('.tag-filter');
+  const list = page.locator('.recipe-list');
+  await filters.getByRole('link', { name: 'Ohne „backen“' }).click();
+  await expect(page).toHaveURL(/not=backen/);
+  await expect(filters.getByRole('link', { name: 'Ohne „backen“' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(list.getByRole('link', { name: salat })).toBeVisible();
+  await expect(list.getByRole('link', { name: brot })).toHaveCount(0);
+
+  await filters.getByRole('link', { name: 'backen', exact: true }).click(); // the name: from "without" to "with"
+  await expect(page).toHaveURL(/tag=backen/);
+  await expect(page).not.toHaveURL(/not=/);
+  await expect(list.getByRole('link', { name: brot })).toBeVisible();
+  await expect(list.getByRole('link', { name: salat })).toHaveCount(0);
 });

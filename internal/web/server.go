@@ -137,6 +137,12 @@ var templateFuncs = template.FuncMap{
 	"stars":          starRow,
 	"starsArgs":      func(n int, v view) starsArgs { return starsArgs{N: n, V: v} },
 	"starFilterArgs": func(l []starLink, v view) starFilterArgs { return starFilterArgs{Links: l, V: v} },
+	"tagFilterArgs":  func(l []tagLink, v view) tagFilterArgs { return tagFilterArgs{Links: l, V: v} },
+}
+
+type tagFilterArgs struct {
+	Links []tagLink
+	V     view
 }
 
 type starFilterArgs struct {

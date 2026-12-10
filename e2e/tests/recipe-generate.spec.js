@@ -57,7 +57,7 @@ test('generate a recipe: wishes, roll again, change wishes, accept', async ({ pa
     await expect(page).toHaveURL(/\/p\/[a-z2-7]{12}\/edit$/);
 
     await page.goto('/recipes');
-    await page.locator('.tag-filter').getByRole('link', { name: 'ki-generiert' }).click();
+    await page.locator('.tag-filter').getByRole('link', { name: 'ki-generiert', exact: true }).click();
     await expect(page.locator('.recipe-list').getByRole('link', { name: title })).toBeVisible();
   } finally {
     await page.goto('/admin/ai');
